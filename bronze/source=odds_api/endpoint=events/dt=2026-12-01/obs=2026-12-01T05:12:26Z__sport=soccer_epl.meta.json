@@ -1,0 +1,20 @@
+{
+  "bytes": 3608,
+  "collector_version": "0.1.0",
+  "content_type": "application/json; charset=utf-8",
+  "endpoint": "events",
+  "http_status": 200,
+  "observed_at": "2026-12-01T05:12:26Z",
+  "observed_at_us": "2026-12-01T05:12:26.465844+00:00",
+  "params": {
+    "sport": "soccer_epl"
+  },
+  "response_headers": {
+    "x-requests-last": "0",
+    "x-requests-remaining": "500",
+    "x-requests-used": "0"
+  },
+  "sha256": "4f209dc7f579b78355cd50f80305a01d35a0cd7b1a2736b3cfd3dd3452d8c29c",
+  "source": "odds_api",
+  "url": "https://api.the-odds-api.com/v4/sports/soccer_epl/events?apiKey=REDACTED"
+}
