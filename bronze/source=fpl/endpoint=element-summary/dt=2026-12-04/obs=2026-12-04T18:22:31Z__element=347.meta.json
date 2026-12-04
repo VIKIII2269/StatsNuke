@@ -1,0 +1,16 @@
+{
+  "bytes": 17453,
+  "collector_version": "0.1.0",
+  "content_type": "application/json",
+  "endpoint": "element-summary",
+  "http_status": 200,
+  "observed_at": "2026-12-04T18:22:31Z",
+  "observed_at_us": "2026-12-04T18:22:31.120134+00:00",
+  "params": {
+    "element": "347"
+  },
+  "response_headers": {},
+  "sha256": "8c99c4baf69389b8b22aeeb69df2e1ee9d66114e7a1612bd6d03815ca51a007d",
+  "source": "fpl",
+  "url": "https://fantasy.premierleague.com/api/element-summary/347/"
+}
