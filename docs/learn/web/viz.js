@@ -82,7 +82,7 @@ function heatSVG(W,H,M,opt={}){const r=M.length,c=M[0].length,m={l:opt.l??60,t:o
  (opt.rows||[]).forEach((t,i)=>s+=`<text x="${m.l-6}" y="${m.t+i*ch+ch/2+4}" text-anchor="end" font-size="12">${esc(t)}</text>`);
  (opt.cols||[]).forEach((t,j)=>s+=`<text transform="translate(${m.l+j*cw+cw/2},${m.t-6}) rotate(-40)" font-size="12">${esc(t)}</text>`);return s}
 function lineSVG(W,H,series,o={}){const m={l:48,r:12,t:20,b:30};const xs=series.flatMap(s=>s.pts.map(p=>p[0])),ys=series.flatMap(s=>s.pts.map(p=>p[1])).filter(Number.isFinite);
- const x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),y0=o.y0??Math.min(...ys),y1=o.y1??Math.max(...ys);const A=axes(W,H,m,x0,x1,y0,y1===y0?y0+1:y1,o.xl,o.yl,o.fx,o.fy);let s=A.s;
+ const x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),y0=o.y0??Math.min(...ys),y1=o.y1??Math.max(...ys);const A=axes(W,H,m,x0,x1===x0?x0+1:x1,y0,y1===y0?y0+1:y1,o.xl,o.yl,o.fx,o.fy);let s=A.s;
  series.forEach((se,k)=>{const pts=se.pts.filter(p=>Number.isFinite(p[1])).map(p=>[A.X(p[0]),A.Y(clamp(p[1],y0,y1))]);s+=`<path d="${path(pts)}" fill="none" stroke="${se.color||"var(--accent)"}" stroke-width="${se.w||2.5}" ${se.dash?`stroke-dasharray="${se.dash}"`:""}/>`;
   if(se.label&&pts.length){const p=pts[pts.length-1];s+=`<text x="${Math.min(p[0],W-m.r-4)}" y="${p[1]-6}" text-anchor="end" font-size="12" fill="${se.color||"var(--accent)"}">${esc(se.label)}</text>`}});
  if(o.vx!=null)s+=`<line x1="${A.X(o.vx)}" x2="${A.X(o.vx)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--coral)" stroke-dasharray="4 4"/>`;return {s,A}}

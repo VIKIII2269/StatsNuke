@@ -1,0 +1,104 @@
+module: "L05"
+title: Neural networks from scratch
+questions:
+  - id: qL05-01
+    type: mcq
+    difficulty: 1
+    tags: [nonlinearity]
+    prompt: "What happens if you stack 10 linear layers with no activation functions?"
+    options: ["You get a very expressive model", "They collapse into a single linear map", "Training diverges", "The model becomes a decision tree"]
+    answer: B
+    explanation: "W₁₀…W₂W₁ is one matrix: still linear."
+
+  - id: qL05-02
+    type: mcq
+    difficulty: 2
+    tags: [relu]
+    prompt: "A one-hidden-layer ReLU network maps a 1-D input to a 1-D output. What does its function look like?"
+    options: ["A smooth polynomial", "Piecewise linear, with at most one kink per hidden unit", "A step function", "A sine wave"]
+    answer: B
+    explanation: "Each ReLU contributes a hinge at the point where its pre-activation crosses zero."
+
+  - id: qL05-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, init]
+    prompt: "He initialisation for a ReLU layer with fan-in 1,024: what is the weight standard deviation? (4 d.p.)"
+    answer: 0.0442
+    tolerance: 0.0002
+    check: "math.sqrt(2 / 1024)"
+    explanation: "σ = √(2/n) = √(2/1024) = 0.0442."
+
+  - id: qL05-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, init]
+    prompt: "Each of 50 layers multiplies the activation scale by 0.9. By what factor has the signal shrunk at the output? (4 d.p.)"
+    answer: 0.0052
+    tolerance: 0.0002
+    check: "0.9 ** 50"
+    explanation: "0.9⁵⁰ ≈ 0.0052: vanishing signals, and gradients with them."
+
+  - id: qL05-05
+    type: mcq
+    difficulty: 2
+    tags: [activations]
+    prompt: "Why did sigmoid activations make deep networks hard to train?"
+    options: ["They are too slow to compute", "They saturate: the derivative is at most 0.25 and near 0 for large |x|, so gradients vanish through many layers", "They output negative values", "They are not differentiable"]
+    answer: B
+    explanation: "Products of many factors ≤ 0.25 vanish quickly."
+
+  - id: qL05-06
+    type: multi
+    difficulty: 2
+    tags: [activations]
+    prompt: "Which activations are smooth versions of ReLU used in LLMs?"
+    options: ["GELU", "SiLU/Swish", "Step function", "tanh"]
+    answer: [A, B]
+    explanation: "GELU = x·Φ(x), SiLU = x·σ(x). SwiGLU builds a gated MLP from SiLU."
+
+  - id: qL05-07
+    type: numeric
+    difficulty: 3
+    tags: [compute, swiglu]
+    prompt: "d_model = 4,096. A SwiGLU MLP with three d × d_ff matrices should match the parameter count of a standard 4d MLP. What d_ff is that? (nearest integer)"
+    answer: 10923
+    tolerance: 1
+    check: "8 * 4096 / 3"
+    explanation: "2·d·4d = 3·d·d_ff ⇒ d_ff = 8d/3 ≈ 10,923 (models round it, for example to 11,008)."
+
+  - id: qL05-08
+    type: mcq
+    difficulty: 2
+    tags: [transformer]
+    prompt: "Roughly what share of a standard transformer's (non-embedding) parameters are in the MLPs?"
+    options: ["About 10%", "About one-third", "About two-thirds", "All of them"]
+    answer: C
+    explanation: "Per layer: attention ≈ 4d², MLP ≈ 8d²."
+
+  - id: qL05-09
+    type: mcq
+    difficulty: 2
+    tags: [init]
+    prompt: "Why does He initialisation use variance 2/n rather than 1/n?"
+    options: ["To train faster", "ReLU zeros about half the inputs, halving the variance; the factor 2 compensates", "Because n is the fan-out", "It's arbitrary"]
+    answer: B
+    explanation: "Keeping activation variance constant across layers keeps signals and gradients healthy."
+
+  - id: qL05-10
+    type: numeric
+    difficulty: 1
+    tags: [compute, relu]
+    prompt: "A hidden layer computes relu(Wx + b) with W = [[1, −1], [2, 1]], b = (0, −3), x = (1, 2). What is the sum of the two hidden activations?"
+    answer: 1
+    tolerance: 0
+    explanation: "Wx + b = (1 − 2 + 0, 2 + 2 − 3) = (−1, 1); relu → (0, 1); the sum is 1."
+
+  - id: qL05-11
+    type: free
+    difficulty: 3
+    tags: [glu]
+    prompt: "Explain what the 'gate' in a SwiGLU MLP does and why gating can help."
+    answer: "The input is projected twice; one projection goes through SiLU and multiplies elementwise with the other. The gate decides, feature by feature and input by input, how much of the second projection passes through. That multiplicative interaction lets the MLP express input-dependent selection (like 'only pass this feature when that context is present') more easily than a single nonlinearity, and empirically it trains to lower loss at equal parameters."
+    rubric: ["Two projections, one gated by SiLU, multiplied elementwise", "Input-dependent, per-feature control of what passes", "Better loss at equal parameter count"]
+    explanation: "Multiplicative gates are also central to LSTMs and to attention itself."

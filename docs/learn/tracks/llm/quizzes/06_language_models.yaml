@@ -1,0 +1,105 @@
+module: "L06"
+title: Language modelling
+questions:
+  - id: qL06-01
+    type: numeric
+    difficulty: 1
+    tags: [compute, bigram]
+    prompt: "After 'a', the training text has 'b' 3 times and 'c' once. What is the maximum-likelihood p(b | a)?"
+    answer: 0.75
+    tolerance: 0.0001
+    check: "3 / 4"
+    explanation: "Count ÷ row total = 3/4."
+
+  - id: qL06-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, smoothing]
+    prompt: "Same counts (b ×3, c ×1), vocabulary of 4 tokens, add-1 smoothing. What is p(b | a)?"
+    answer: 0.5
+    tolerance: 0.0001
+    check: "(3 + 1) / (4 + 4)"
+    explanation: "(3 + 1)/(4 + 1·4) = 0.5."
+
+  - id: qL06-03
+    type: mcq
+    difficulty: 1
+    tags: [smoothing]
+    prompt: "Why do unsmoothed count models often get infinite loss on new text?"
+    options: ["Numerical overflow", "Any pair never seen in training gets probability 0, and −log 0 = ∞", "The vocabulary is too small", "Because of temperature"]
+    answer: B
+    explanation: "Smoothing reserves a little probability for unseen events."
+
+  - id: qL06-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, loss]
+    prompt: "A neural bigram with V = 27 characters starts with all logits 0. What is its initial loss in nats? (2 d.p.)"
+    answer: 3.3
+    tolerance: 0.01
+    check: "math.log(27)"
+    explanation: "Uniform predictions: ln 27 = 3.30."
+
+  - id: qL06-05
+    type: mcq
+    difficulty: 2
+    tags: [neural]
+    prompt: "A neural bigram model (a V × V logit matrix, softmax per row) is trained to convergence by gradient descent on cross-entropy. What does it learn?"
+    options: ["Something unrelated to counts", "The same conditional probabilities as normalised counts (the maximum-likelihood solution)", "Uniform probabilities", "Only the most frequent pair"]
+    answer: B
+    explanation: "Both maximise the same likelihood over the same model family."
+
+  - id: qL06-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, ngram]
+    prompt: "A trigram table over a 50,000-token vocabulary has how many cells (V³)?"
+    answer: 125000000000000
+    rel_tolerance: 0.001
+    check: "50000 ** 3"
+    explanation: "125 trillion cells, nearly all unseen: the curse of dimensionality for n-grams."
+
+  - id: qL06-07
+    type: mcq
+    difficulty: 2
+    tags: [neural]
+    prompt: "What was the key advantage of Bengio et al.'s neural language model over n-grams?"
+    options: ["It used no parameters", "Shared embeddings: similar words get similar vectors, so learning about one context generalises to similar ones", "It was faster to count", "It needed no training"]
+    answer: B
+    explanation: "Parameters grow linearly with context, not exponentially."
+
+  - id: qL06-08
+    type: mcq
+    difficulty: 2
+    tags: [smoothing]
+    prompt: "As you increase the add-α smoothing strength, what usually happens?"
+    options: ["Training and held-out loss both fall", "Training loss rises; held-out loss first falls, then rises", "Both rise", "Nothing"]
+    answer: B
+    explanation: "The bias–variance trade-off: a little smoothing helps generalisation, too much ignores the data."
+
+  - id: qL06-09
+    type: multi
+    difficulty: 2
+    tags: [evaluation]
+    prompt: "Which baselines should any real language model beat on held-out text?"
+    options: ["Uniform over the vocabulary (loss ln V)", "Unigram frequencies (ignoring context)", "A perfect model (loss 0)", "A bigram model"]
+    answer: [A, B, D]
+    explanation: "A perfect model is a bound, not a baseline; the others are cheap references."
+
+  - id: qL06-10
+    type: mcq
+    difficulty: 2
+    tags: [neural]
+    prompt: "Adding weight decay to the logits matrix of a neural bigram is most like what in a count model?"
+    options: ["Removing rare words", "Add-α smoothing: it pulls predictions toward uniform", "Increasing the vocabulary", "Temperature 0"]
+    answer: B
+    explanation: "Penalising large logits flattens the softmax."
+
+  - id: qL06-11
+    type: free
+    difficulty: 3
+    tags: [generalisation]
+    prompt: "Explain why a count-based 5-gram model can't use the fact that 'the dog sat on the' is similar to 'the cat sat on the', and how neural language models fix it."
+    answer: "A count model treats each context as a separate table row; the two contexts share no parameters, so evidence from one tells nothing about the other, and most long contexts are never seen at all. Neural models map tokens to learned embeddings, and 'cat' and 'dog' end up with similar vectors because they appear in similar contexts. The network computes predictions from these vectors, so what it learns in one context transfers to similar ones."
+    rubric: ["Count contexts don't share parameters / sparsity", "Embeddings make similar tokens similar vectors", "Shared computation transfers knowledge between similar contexts"]
+    explanation: "Generalisation through shared representations is the whole point of neural LMs."

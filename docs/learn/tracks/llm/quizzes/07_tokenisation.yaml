@@ -1,0 +1,102 @@
+module: "L07"
+title: Tokenisation
+questions:
+  - id: qL07-01
+    type: mcq
+    difficulty: 1
+    tags: [bpe]
+    prompt: "In BPE training, which pair gets merged at each step?"
+    options: ["A random pair", "The most frequent adjacent pair in the corpus", "The longest pair", "The pair that appears in the most documents"]
+    answer: B
+    explanation: "Greedy frequency-based merging, repeated until the vocabulary is the target size."
+
+  - id: qL07-02
+    type: mcq
+    difficulty: 2
+    tags: [bpe]
+    prompt: "Corpus 'aaab'. After one BPE merge, what is the token sequence?"
+    options: ["[aa, a, b]", "[a, aa, b]", "[aaa, b]", "[a, a, ab]"]
+    answer: A
+    explanation: "(a,a) occurs twice and is merged; scanning left to right without overlap gives aa, a, b."
+
+  - id: qL07-03
+    type: mcq
+    difficulty: 1
+    tags: [bytes]
+    prompt: "Why do modern tokenisers start from the 256 byte values?"
+    options: ["Bytes are faster", "Any text in any language or format is a byte sequence, so nothing is ever out of vocabulary", "To make tokens shorter", "GPUs need bytes"]
+    answer: B
+    explanation: "Byte-level BPE can encode anything."
+
+  - id: qL07-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, vocab]
+    prompt: "Growing the vocabulary from 50,000 to 100,000 tokens with d_model = 4,096: how many parameters does one embedding matrix gain?"
+    answer: 204800000
+    tolerance: 0
+    explanation: "50,000 × 4,096 = 204.8 million (twice that if input and output matrices aren't tied)."
+
+  - id: qL07-05
+    type: multi
+    difficulty: 2
+    tags: [tradeoffs]
+    prompt: "What does a larger vocabulary bring?"
+    options: ["Shorter sequences for the same text", "Larger embedding and output matrices", "Rare tokens get fewer training examples each", "Guaranteed better spelling ability"]
+    answer: [A, B, C]
+    explanation: "It is a trade-off; spelling still has to be learned token by token."
+
+  - id: qL07-06
+    type: mcq
+    difficulty: 2
+    tags: [quirks]
+    prompt: "Why do LLMs struggle to count the letters in a word?"
+    options: ["They can't count at all", "They see token ids, not characters, so they must have memorised each token's spelling", "Because of temperature", "Letters are removed by the tokeniser"]
+    answer: B
+    explanation: "' strawberry' might be one or two ids."
+
+  - id: qL07-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, tokens]
+    prompt: "English averages about 4 characters per token. Roughly how many tokens is a 10,000-character document?"
+    answer: 2500
+    rel_tolerance: 0.01
+    check: "10000 / 4"
+    explanation: "≈ 2,500 tokens; other languages and code can need many more."
+
+  - id: qL07-08
+    type: mcq
+    difficulty: 2
+    tags: [pretokenisation]
+    prompt: "What does pre-tokenisation (a regex split before BPE) prevent?"
+    options: ["Unknown characters", "Merges across word, number and punctuation boundaries, such as a token for 'g.'", "Long words", "Special tokens"]
+    answer: B
+    explanation: "Merges happen only inside chunks, giving cleaner, more reusable tokens."
+
+  - id: qL07-09
+    type: mcq
+    difficulty: 2
+    tags: [quirks]
+    prompt: "Why do some tokenisers split numbers into single digits or fixed groups?"
+    options: ["To save vocabulary", "So digit positions line up consistently, which helps arithmetic", "To compress numbers", "Numbers can't be merged"]
+    answer: B
+    explanation: "Inconsistent chunks like '123'+'4' vs '12'+'35' make column arithmetic harder."
+
+  - id: qL07-10
+    type: mcq
+    difficulty: 2
+    tags: [special]
+    prompt: "Chat-format markers (user/assistant/tool boundaries) are special tokens. Why must user text never be able to produce them by tokenisation?"
+    options: ["They are expensive", "Otherwise a user could impersonate the system or assistant turn and hijack the conversation format", "They aren't in the vocabulary", "They break BPE"]
+    answer: B
+    explanation: "Applications insert special tokens; text is tokenised as ordinary bytes."
+
+  - id: qL07-11
+    type: free
+    difficulty: 2
+    tags: [fairness]
+    prompt: "Why can the same content cost more, and fit less into the context window, in some languages than in English?"
+    answer: "The tokeniser's merges are learned mostly from its training data, often dominated by English. Languages that are rarer in that data get fewer merges, so their words split into more, smaller tokens. Pricing and context limits are per token, so the same content takes more tokens: higher cost, less fits in context, and slower generation."
+    rubric: ["Merges learned from data dominated by some languages", "Other languages split into more tokens", "Costs/limits are per token"]
+    explanation: "Tokeniser design has real equity and cost implications."

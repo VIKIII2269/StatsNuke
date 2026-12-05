@@ -1,0 +1,103 @@
+module: "L08"
+title: Embeddings and position
+questions:
+  - id: qL08-01
+    type: mcq
+    difficulty: 1
+    tags: [embeddings]
+    prompt: "How is a token id turned into a vector?"
+    options: ["A hash function", "It selects a row of a learned V × d embedding matrix", "One-hot encoding is fed directly to attention", "By the tokeniser"]
+    answer: B
+    explanation: "Equivalent to a one-hot vector times E, implemented as a lookup."
+
+  - id: qL08-02
+    type: mcq
+    difficulty: 2
+    tags: [tying]
+    prompt: "What does weight tying mean for embeddings?"
+    options: ["Freezing them", "Using the input embedding matrix (transposed) as the output projection to logits", "Sharing embeddings between models", "Making all embeddings equal length"]
+    answer: B
+    explanation: "Logits = h·Eᵀ; saves V·d parameters."
+
+  - id: qL08-03
+    type: mcq
+    difficulty: 2
+    tags: [position]
+    prompt: "Why does a transformer need position information?"
+    options: ["To save memory", "Attention is permutation-equivariant: without positions, a reordered input gives the same (reordered) computations", "To tokenise", "For the softmax"]
+    answer: B
+    explanation: "Order would be invisible."
+
+  - id: qL08-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, sinusoidal]
+    prompt: "Sinusoidal encoding with d = 512: what is the frequency divisor 10000^(2i/d) for pair i = 128? (nearest integer)"
+    answer: 100
+    tolerance: 0.5
+    check: "10000 ** (2 * 128 / 512)"
+    explanation: "10000^0.5 = 100: that pair completes a cycle every 2π·100 ≈ 628 positions."
+
+  - id: qL08-05
+    type: mcq
+    difficulty: 3
+    tags: [rope]
+    prompt: "With RoPE, the attention score between a query at position m and a key at position n depends on…"
+    options: ["m only", "n only", "Only m − n (the relative offset)", "m + n"]
+    answer: C
+    explanation: "Rotations compose: R_mᵀR_n = R_{n−m}."
+
+  - id: qL08-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, rope]
+    prompt: "2-D RoPE with θ = 0.5 radians per position. A query at position 3 and a key at position 1. What is the relative rotation angle (n − m)·θ in radians?"
+    answer: -1
+    tolerance: 0.0001
+    check: "(1 - 3) * 0.5"
+    explanation: "(1 − 3) · 0.5 = −1 rad."
+
+  - id: qL08-07
+    type: mcq
+    difficulty: 2
+    tags: [rope]
+    prompt: "Where is RoPE applied?"
+    options: ["Added to the input embeddings once", "To the query and key vectors inside every attention layer", "To the values", "To the logits"]
+    answer: B
+    explanation: "Values aren't rotated; only scores need relative position."
+
+  - id: qL08-08
+    type: mcq
+    difficulty: 2
+    tags: [analogies]
+    prompt: "What does king − man + woman ≈ queen illustrate?"
+    options: ["Embeddings are random", "Some relations correspond to roughly consistent directions (offsets) in embedding space", "Tokens are words", "Embeddings are one-hot"]
+    answer: B
+    explanation: "Features as directions, with caveats: many relations aren't this tidy."
+
+  - id: qL08-09
+    type: mcq
+    difficulty: 3
+    tags: [long-context]
+    prompt: "A RoPE model trained on 4k-token sequences is used at 32k. What is the core problem context-extension methods fix?"
+    options: ["Vocabulary too small", "Positions beyond training produce rotation angles never seen in training; rescaling the angles (interpolation, NTK/YaRN) brings them into the trained range", "Embeddings overflow", "Attention becomes linear"]
+    answer: B
+    explanation: "Usually followed by a short fine-tune on long data."
+
+  - id: qL08-10
+    type: numeric
+    difficulty: 2
+    tags: [compute, embeddings]
+    prompt: "A model has V = 32,000 and d = 4,096 with untied input and output matrices. How many parameters do those two matrices hold?"
+    answer: 262144000
+    tolerance: 0
+    explanation: "2 × 32,000 × 4,096 = 262,144,000."
+
+  - id: qL08-11
+    type: free
+    difficulty: 3
+    tags: [rope]
+    prompt: "Show in one or two lines why RoPE scores depend only on relative position."
+    answer: "q_m = R_m q and k_n = R_n k with rotation matrices R. The score is (R_m q)ᵀ(R_n k) = qᵀ R_mᵀ R_n k = qᵀ R_{n−m} k, because rotations are orthogonal (R_mᵀ = R_{−m}) and compose by adding angles. So only n − m appears."
+    rubric: ["Write score as (R_m q)ᵀ(R_n k)", "Use R_mᵀ = R_{−m} and composition", "Conclude it depends on n − m only"]
+    explanation: "This is why shifting a whole sequence leaves RoPE attention unchanged."
