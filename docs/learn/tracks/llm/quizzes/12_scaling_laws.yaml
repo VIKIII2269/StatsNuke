@@ -1,0 +1,106 @@
+module: "L12"
+title: Scaling laws
+questions:
+  - id: qL12-01
+    type: mcq
+    difficulty: 1
+    tags: [powerlaw]
+    prompt: "On log-log axes, a power law y = a·x^(−α) looks like…"
+    options: ["An exponential curve", "A straight line with slope −α", "A parabola", "A step"]
+    answer: B
+    explanation: "log y = log a − α log x."
+
+  - id: qL12-02
+    type: numeric
+    difficulty: 1
+    tags: [compute, flops]
+    prompt: "Training FLOPs for a 7B model on 2T tokens (C = 6ND)?"
+    answer: 8.4e+22
+    rel_tolerance: 0.001
+    check: "6 * 7e9 * 2e12"
+    explanation: "6 × 7e9 × 2e12 = 8.4e22."
+
+  - id: qL12-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, chinchilla]
+    prompt: "Chinchilla rule of thumb: compute-optimal tokens for a 70B-parameter model (D ≈ 20N), in trillions?"
+    answer: 1.4
+    tolerance: 0.01
+    check: "20 * 70e9 / 1e12"
+    explanation: "20 × 70B = 1.4T tokens."
+
+  - id: qL12-04
+    type: numeric
+    difficulty: 3
+    tags: [compute, chinchilla]
+    prompt: "With D = 20N and C = 6ND, the optimal N for C = 10²⁴ FLOPs is √(C/120). In billions? (nearest whole number)"
+    answer: 91
+    tolerance: 1
+    check: "math.sqrt(1e24 / 120) / 1e9"
+    explanation: "√(8.33e21) ≈ 9.13e10 ≈ 91B parameters, trained on ≈ 1.8T tokens."
+
+  - id: qL12-05
+    type: mcq
+    difficulty: 2
+    tags: [chinchilla]
+    prompt: "In L(N, D) = E + A/N^α + B/D^β, what does E represent?"
+    options: ["Training error", "The irreducible loss: the entropy of the text itself, which no model can remove", "Embedding loss", "Evaluation noise"]
+    answer: B
+    explanation: "≈ 1.8 nats in the replicated Chinchilla fit."
+
+  - id: qL12-06
+    type: numeric
+    difficulty: 3
+    tags: [compute, chinchilla]
+    prompt: "Using the replicated Chinchilla fit (E 1.82, A 482.01, B 2085.43, α 0.3478, β 0.3658), what loss is predicted for N = 70e9 and D = 1.4e12? (2 d.p.)"
+    answer: 1.98
+    tolerance: 0.01
+    check: "1.82 + 482.01 / 70e9**0.3478 + 2085.43 / 1.4e12**0.3658"
+    explanation: "1.82 + 0.081 + 0.076 ≈ 1.98 nats."
+
+  - id: qL12-07
+    type: mcq
+    difficulty: 2
+    tags: [inference]
+    prompt: "Why do labs now often train smaller models on far more than 20 tokens per parameter?"
+    options: ["Chinchilla was wrong", "Inference cost scales with N; extra training compute buys a smaller, cheaper-to-serve model at the same quality", "Data is free", "Bigger models can't be trained"]
+    answer: B
+    explanation: "Optimise lifetime cost, not just training compute."
+
+  - id: qL12-08
+    type: numeric
+    difficulty: 3
+    tags: [compute, powerlaw]
+    prompt: "Reducible loss ∝ C^(−0.05). By what factor must compute grow to halve it? (2^(1/0.05), nearest whole number)"
+    answer: 1048576
+    tolerance: 1
+    check: "2 ** (1 / 0.05)"
+    explanation: "2²⁰ ≈ a million: diminishing returns."
+
+  - id: qL12-09
+    type: multi
+    difficulty: 2
+    tags: [limits]
+    prompt: "Which do pre-training scaling laws NOT directly predict?"
+    options: ["Pre-training loss on similar data", "When a specific benchmark skill appears", "The effect of a better data mix", "Behaviour after RLHF"]
+    answer: [B, C, D]
+    explanation: "They predict loss; capabilities, data quality and post-training need other evidence."
+
+  - id: qL12-10
+    type: mcq
+    difficulty: 2
+    tags: [practice]
+    prompt: "How do labs use scaling laws before a big run?"
+    options: ["They don't", "Train a ladder of small models, fit loss vs N/D/C, extrapolate to pick the big run's size and data and predict its loss", "To set the learning rate only", "To choose the tokeniser"]
+    answer: B
+    explanation: "A deviation from the predicted curve during the run flags a bug."
+
+  - id: qL12-11
+    type: free
+    difficulty: 3
+    tags: [emergence]
+    prompt: "Some capabilities look like they 'emerge' suddenly at scale. Give one reason that can happen even if the model improves smoothly."
+    answer: "If the metric is all-or-nothing (exact match on a multi-step answer), a smooth improvement in per-step accuracy p gives a task success of about p^k, which stays near zero and then shoots up once p gets high. With a continuous metric (per-token log-likelihood, partial credit) the same improvement looks gradual."
+    rubric: ["Discontinuous / all-or-nothing metrics", "Success ≈ product of per-step accuracies", "Continuous metrics show smooth progress"]
+    explanation: "Measurement choices shape what looks 'emergent'."

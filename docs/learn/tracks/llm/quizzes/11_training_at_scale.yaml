@@ -1,0 +1,114 @@
+module: "L11"
+title: Training at scale
+questions:
+  - id: qL11-01
+    type: mcq
+    difficulty: 1
+    tags: [formats]
+    prompt: "Why is bf16 preferred over fp16 for training?"
+    options: ["More precision", "Same exponent range as fp32, so no overflow and no loss scaling needed", "Smaller", "Faster on CPUs"]
+    answer: B
+    explanation: "bf16 trades precision (7 mantissa bits) for fp32's range."
+
+  - id: qL11-02
+    type: numeric
+    difficulty: 1
+    tags: [formats]
+    prompt: "What is the largest finite fp16 value?"
+    answer: 65504
+    tolerance: 0
+    explanation: "Values above overflow to infinity, hence loss scaling for fp16 training."
+
+  - id: qL11-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, formats]
+    prompt: "bf16 has 7 explicit mantissa bits. What is the gap between 1.0 and the next representable bf16 number (2⁻⁷)? (4 d.p.)"
+    answer: 0.0078
+    tolerance: 0.0001
+    check: "2 ** -7"
+    explanation: "So an update of 1e-4 to a weight near 1 rounds away: hence fp32 master weights."
+
+  - id: qL11-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, memory]
+    prompt: "Mixed-precision Adam needs about 16 bytes per parameter of model state. How many GB for a 13B model (10⁹ bytes per GB)?"
+    answer: 208
+    tolerance: 0.5
+    check: "16 * 13e9 / 1e9"
+    explanation: "2 + 2 + 4 + 4 + 4 bytes = 16 per parameter."
+
+  - id: qL11-05
+    type: multi
+    difficulty: 2
+    tags: [memory]
+    prompt: "Which make up the ~16 bytes per parameter?"
+    options: ["bf16 weights (2)", "bf16 gradients (2)", "fp32 master weights (4)", "fp32 Adam m and v (4 + 4)", "Activations (8)"]
+    answer: [A, B, C, D]
+    explanation: "Activations are extra and depend on batch and sequence length."
+
+  - id: qL11-06
+    type: mcq
+    difficulty: 2
+    tags: [checkpointing]
+    prompt: "Activation checkpointing trades…"
+    options: ["Accuracy for speed", "Extra compute (recomputing activations in backward) for less memory", "Memory for accuracy", "Nothing"]
+    answer: B
+    explanation: "About one extra forward pass: ~33% more compute."
+
+  - id: qL11-07
+    type: mcq
+    difficulty: 2
+    tags: [parallelism]
+    prompt: "In plain data parallelism, what is communicated after each backward pass?"
+    options: ["Activations", "Gradients, averaged across devices with an all-reduce", "The data", "Nothing"]
+    answer: B
+    explanation: "Every replica then applies the same update."
+
+  - id: qL11-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, zero]
+    prompt: "A 13B model (208 GB of model state) with ZeRO stage 3 across 16 devices: GB of model state per device?"
+    answer: 13
+    tolerance: 0.1
+    check: "208 / 16"
+    explanation: "Everything sharded evenly: 208/16 = 13 GB."
+
+  - id: qL11-09
+    type: mcq
+    difficulty: 2
+    tags: [parallelism]
+    prompt: "Which parallelism splits individual weight matrices across devices and needs very fast interconnect?"
+    options: ["Data parallelism", "Tensor parallelism", "Pipeline parallelism", "Expert parallelism"]
+    answer: B
+    explanation: "Partial results are exchanged inside every layer."
+
+  - id: qL11-10
+    type: mcq
+    difficulty: 2
+    tags: [parallelism]
+    prompt: "What is the 'pipeline bubble'?"
+    options: ["A memory leak", "Idle time when pipeline stages wait for activations or gradients from neighbours; micro-batches reduce it", "A loss spike", "A bug in all-reduce"]
+    answer: B
+    explanation: "Stage k can't start until stage k − 1 hands it work."
+
+  - id: qL11-11
+    type: numeric
+    difficulty: 3
+    tags: [compute, time]
+    prompt: "6ND = 8.4 × 10²² FLOPs on 1,024 devices at 10¹⁵ FLOP/s peak and 40% MFU. How many days? (1 d.p.)"
+    answer: 2.4
+    tolerance: 0.05
+    check: "8.4e22 / (1024 * 1e15 * 0.4) / 86400"
+    explanation: "8.4e22 / 4.1e17 FLOP/s ≈ 2.05e5 s ≈ 2.4 days."
+
+  - id: qL11-12
+    type: free
+    difficulty: 3
+    tags: [mixed-precision]
+    prompt: "Explain why mixed-precision training keeps an fp32 master copy of the weights even though the matmuls run in bf16."
+    answer: "Weight updates are tiny relative to the weights (learning rate × normalised gradient, often 1e-4 to 1e-6 of the weight). bf16 has only about 3 significant digits, so adding such an update to a bf16 weight usually rounds back to the same number and the update is lost. Keeping the master weights (and optimiser states) in fp32 lets small updates accumulate; a bf16 copy is made from it for fast matmuls."
+    rubric: ["Updates are small relative to weights", "bf16 precision too coarse: updates round away", "fp32 master accumulates; bf16 copy for compute"]
+    explanation: "Precision is needed where values accumulate, not where they're multiplied."

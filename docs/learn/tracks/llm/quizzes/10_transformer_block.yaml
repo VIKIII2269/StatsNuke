@@ -1,0 +1,115 @@
+module: "L10"
+title: The transformer block
+questions:
+  - id: qL10-01
+    type: mcq
+    difficulty: 1
+    tags: [residual]
+    prompt: "In a pre-norm block, what is the update for the attention sub-layer?"
+    options: ["x = Attention(x)", "x = Norm(x + Attention(x))", "x = x + Attention(Norm(x))", "x = Norm(Attention(x))"]
+    answer: C
+    explanation: "Normalise the sub-layer's input; add its output to the residual stream."
+
+  - id: qL10-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, params]
+    prompt: "d = 2,048, L = 24, standard 4d MLP. Approximately how many non-embedding parameters (12·L·d²)?"
+    answer: 1207959552
+    rel_tolerance: 0.001
+    check: "12 * 24 * 2048**2"
+    explanation: "12 × 24 × 4,194,304 ≈ 1.21B."
+
+  - id: qL10-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, params]
+    prompt: "A 7B-class model: L = 32, d = 4,096, V = 32,000, untied embeddings. Total parameters ≈ 12Ld² + 2Vd, in billions? (2 d.p.)"
+    answer: 6.70
+    tolerance: 0.02
+    check: "(12 * 32 * 4096**2 + 2 * 32000 * 4096) / 1e9"
+    explanation: "6.44B + 0.26B ≈ 6.70B."
+
+  - id: qL10-04
+    type: mcq
+    difficulty: 2
+    tags: [norm]
+    prompt: "What does LayerNorm do that RMSNorm does not?"
+    options: ["Rescale by a learned gain", "Subtract the mean (and add a learned bias)", "Normalise over the batch", "Use ε"]
+    answer: B
+    explanation: "RMSNorm only divides by the root mean square."
+
+  - id: qL10-05
+    type: numeric
+    difficulty: 2
+    tags: [compute, norm]
+    prompt: "RMSNorm (γ = 1, ε = 0) of x = (3, 4): what is the first output component? (4 d.p.)"
+    answer: 0.8485
+    tolerance: 0.0002
+    check: "3 / math.sqrt((9 + 16) / 2)"
+    explanation: "rms = √(25/2) = 3.536; 3/3.536 = 0.8485."
+
+  - id: qL10-06
+    type: mcq
+    difficulty: 2
+    tags: [norm]
+    prompt: "Over which axis does LayerNorm compute its mean and variance in a transformer?"
+    options: ["Over the batch", "Over the d features of each position separately", "Over the sequence", "Over all layers"]
+    answer: B
+    explanation: "Each token's vector is normalised on its own."
+
+  - id: qL10-07
+    type: mcq
+    difficulty: 3
+    tags: [prenorm]
+    prompt: "Why do modern LLMs use pre-norm rather than post-norm?"
+    options: ["It's cheaper", "The residual stream stays an un-normalised identity path, so gradients reach early layers and deep stacks train stably", "It removes the need for warmup entirely", "Post-norm can't use attention"]
+    answer: B
+    explanation: "Post-norm places a normalisation on the main path of every layer."
+
+  - id: qL10-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, memory]
+    prompt: "How many GB do the weights of a 7B-parameter model take in bf16 (2 bytes each; 1 GB = 10⁹ bytes)?"
+    answer: 14
+    tolerance: 0.1
+    check: "7e9 * 2 / 1e9"
+    explanation: "Just loading it needs ~14 GB."
+
+  - id: qL10-09
+    type: numeric
+    difficulty: 2
+    tags: [compute, flops]
+    prompt: "Training a 1B-parameter model on one token costs about how many FLOPs (6N)?"
+    answer: 6000000000
+    rel_tolerance: 0.001
+    check: "6 * 1e9"
+    explanation: "Forward 2N plus backward 4N."
+
+  - id: qL10-10
+    type: multi
+    difficulty: 2
+    tags: [shapes]
+    prompt: "Batch B, sequence T, width d, h heads. Which shapes are correct?"
+    options: ["Attention scores: (B, h, T, T)", "Per-head queries: (B, h, T, d/h)", "MLP hidden: (B, T, d_ff)", "Logits: (B, T, d)"]
+    answer: [A, B, C]
+    explanation: "Logits are (B, T, V)."
+
+  - id: qL10-11
+    type: mcq
+    difficulty: 2
+    tags: [residual]
+    prompt: "What is the 'residual stream'?"
+    options: ["The training data", "The running vector per position that every sub-layer reads from and adds its output into", "The gradient", "The KV cache"]
+    answer: B
+    explanation: "Layers communicate by writing into and reading from this shared state."
+
+  - id: qL10-12
+    type: free
+    difficulty: 3
+    tags: [architecture]
+    prompt: "Describe what the attention and MLP sub-layers each contribute, and why both are needed."
+    answer: "Attention is the only place information moves between positions: each position gathers content from earlier positions weighted by query–key relevance. The MLP processes each position independently, applying a learned nonlinear transformation (detecting patterns, recalling stored associations). Without attention, positions couldn't use context; without MLPs, the model would mostly be mixing linear combinations of values with little per-token computation and capacity."
+    rubric: ["Attention moves information across positions", "MLP is per-position nonlinear processing / storage", "Both needed: context + computation"]
+    explanation: "Communicate, then compute, repeated L times."

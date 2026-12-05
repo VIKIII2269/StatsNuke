@@ -1,0 +1,111 @@
+module: "L09"
+title: Attention
+questions:
+  - id: qL09-01
+    type: mcq
+    difficulty: 1
+    tags: [qkv]
+    prompt: "In attention, what is the role of the key?"
+    options: ["What the position is looking for", "What the position can be found by: it is matched against queries", "The information handed over", "The position index"]
+    answer: B
+    explanation: "Queries are matched against keys; values are what gets averaged."
+
+  - id: qL09-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, softmax]
+    prompt: "A query's scores over three keys are (2, 0, −∞) after masking. What weight goes to the first key? (3 d.p.)"
+    answer: 0.881
+    tolerance: 0.001
+    check: "math.exp(2) / (math.exp(2) + 1)"
+    explanation: "e²/(e² + e⁰ + 0) = 7.389/8.389 = 0.881."
+
+  - id: qL09-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, scaling]
+    prompt: "q and k have 64 independent unit-variance entries. What is the standard deviation of q·k before scaling?"
+    answer: 8
+    tolerance: 0
+    explanation: "Var = d_k = 64, so sd = 8. Dividing by √64 restores sd 1."
+
+  - id: qL09-04
+    type: mcq
+    difficulty: 2
+    tags: [scaling]
+    prompt: "What goes wrong if attention scores are not divided by √d_k for large d_k?"
+    options: ["Nothing", "Scores spread widely, softmax becomes nearly one-hot and its gradients vanish", "The output shape is wrong", "The mask stops working"]
+    answer: B
+    explanation: "Saturated softmax barely learns."
+
+  - id: qL09-05
+    type: mcq
+    difficulty: 1
+    tags: [mask]
+    prompt: "In a causal mask, which entries of the T × T score matrix are set to −∞?"
+    options: ["The diagonal", "Those above the diagonal (j > i: future keys)", "Those below the diagonal", "None"]
+    answer: B
+    explanation: "Position i may attend only to j ≤ i."
+
+  - id: qL09-06
+    type: mcq
+    difficulty: 2
+    tags: [training]
+    prompt: "Why does the causal mask make training efficient?"
+    options: ["It removes half the parameters", "One forward pass yields T next-token predictions, each seeing only its own past, so every position gives a loss term", "It shortens sequences", "It removes the need for softmax"]
+    answer: B
+    explanation: "Teacher forcing in parallel across all positions."
+
+  - id: qL09-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, params]
+    prompt: "Multi-head attention with d_model = 1,024 (Q, K, V, O projections, no biases). How many parameters?"
+    answer: 4194304
+    tolerance: 0
+    explanation: "4 · d² = 4 · 1,048,576 = 4,194,304, whatever the number of heads."
+
+  - id: qL09-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, heads]
+    prompt: "d_model = 4,096 with 32 heads. What is each head's dimension d_k?"
+    answer: 128
+    tolerance: 0
+    explanation: "4,096 / 32 = 128."
+
+  - id: qL09-09
+    type: mcq
+    difficulty: 3
+    tags: [interpretability]
+    prompt: "What does an induction head do?"
+    options: ["Attends to the previous token only", "Finds an earlier occurrence of the current token and attends to (copies) the token that followed it", "Attends to the first token", "Predicts punctuation"]
+    answer: B
+    explanation: "'Harry Potter … Harry' → 'Potter'. Linked to in-context learning."
+
+  - id: qL09-10
+    type: mcq
+    difficulty: 2
+    tags: [cost]
+    prompt: "Doubling the context length multiplies the attention score matrix's size by…"
+    options: ["2", "4", "√2", "1"]
+    answer: B
+    explanation: "It is T × T."
+
+  - id: qL09-11
+    type: multi
+    difficulty: 2
+    tags: [gqa]
+    prompt: "What does grouped-query attention (GQA) do?"
+    options: ["Several query heads share one key/value head", "It shrinks the KV cache", "It removes the causal mask", "It adds more query heads than KV heads"]
+    answer: [A, B, D]
+    explanation: "Fewer KV heads → a smaller cache, with little quality loss."
+
+  - id: qL09-12
+    type: free
+    difficulty: 3
+    tags: [qkv]
+    prompt: "Explain attention as a 'soft dictionary lookup', including the roles of queries, keys and values and what 'soft' means."
+    answer: "In a dictionary you compare a query with keys and return the value of the matching key. In attention every position emits a query, every position a key and a value. The query is compared with all keys by dot products; instead of one exact match, softmax turns the similarities into weights summing to 1, and the output is the weighted average of all values. 'Soft' means every key matches a little and the result is differentiable, so W_Q, W_K, W_V can be learned by gradient descent."
+    rubric: ["Queries compared to keys (dot product)", "Softmax weights instead of one exact match", "Output = weighted average of values; differentiable so learnable"]
+    explanation: "This framing makes the formula softmax(QKᵀ/√d)V easy to remember."
