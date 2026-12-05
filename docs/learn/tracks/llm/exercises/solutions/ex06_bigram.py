@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import numpy as np
 
 TEXT = (
@@ -15,7 +17,7 @@ STOI = {c: i for i, c in enumerate(VOCAB)}
 
 def bigram_counts(text: str) -> np.ndarray:
     c = np.zeros((len(VOCAB), len(VOCAB)))
-    for a, b in zip(text, text[1:], strict=False):
+    for a, b in pairwise(text):
         c[STOI[a], STOI[b]] += 1
     return c
 
@@ -28,7 +30,7 @@ def bigram_probs(counts: np.ndarray, alpha: float = 0.0) -> np.ndarray:
 
 
 def nll(probs: np.ndarray, text: str) -> float:
-    p = np.array([probs[STOI[a], STOI[b]] for a, b in zip(text, text[1:], strict=False)])
+    p = np.array([probs[STOI[a], STOI[b]] for a, b in pairwise(text)])
     with np.errstate(divide="ignore"):
         return float(-np.log(p).mean())
 

@@ -52,7 +52,9 @@ def _() -> None:
     c = bigram_counts("abab")
     assert c.shape == (len(VOCAB), len(VOCAB))
     a, b = STOI["a"], STOI["b"]
-    assert c[a, b] == 2 and c[b, a] == 1 and c.sum() == 3
+    assert c[a, b] == 2
+    assert c[b, a] == 1
+    assert c.sum() == 3
 
 
 @task("probs and smoothing")
@@ -77,12 +79,14 @@ def _() -> None:
 def _() -> None:
     p = bigram_probs(bigram_counts(TEXT), 0.01)
     s = sample(p, "t", 40, np.random.default_rng(0))
-    assert len(s) == 41 and s[0] == "t" and set(s) <= set(VOCAB)
+    assert len(s) == 41
+    assert s[0] == "t"
+    assert set(s) <= set(VOCAB)
 
 
 @task("neural bigram learns the counts")
 def _() -> None:
-    W, loss = train_neural_bigram(TEXT)
+    _W, loss = train_neural_bigram(TEXT)
     counts_loss = nll(bigram_probs(bigram_counts(TEXT)), TEXT)
     assert loss < counts_loss + 0.05, (loss, counts_loss)
     assert loss >= counts_loss - 1e-6  # counts are the maximum-likelihood optimum

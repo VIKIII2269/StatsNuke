@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter
+from itertools import pairwise
 
 
 def pair_counts(ids: list[int]) -> Counter[tuple[int, int]]:
-    return Counter(zip(ids, ids[1:], strict=False))
+    return Counter(pairwise(ids))
 
 
 def merge(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:

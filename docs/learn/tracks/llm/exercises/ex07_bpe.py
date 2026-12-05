@@ -33,12 +33,14 @@ def train_bpe(text: str, n_merges: int) -> dict[tuple[int, int], int]:
 
 
 def encode(text: str, merges: dict[tuple[int, int], int]) -> list[int]:
-    """Bytes, then apply merges in the order they were learned (lowest new_id first) until none applies."""
+    """Bytes, then apply merges in the order they were learned (lowest new_id first)
+    until none applies."""
     raise NotImplementedError
 
 
 def decode(ids: list[int], merges: dict[tuple[int, int], int]) -> str:
-    """Expand every id back to bytes (a merged id is the bytes of its two parts), then UTF-8 decode."""
+    """Expand every id back to bytes (a merged id is the bytes of its two parts),
+    then UTF-8 decode."""
     raise NotImplementedError
 
 
@@ -46,7 +48,9 @@ def decode(ids: list[int], merges: dict[tuple[int, int], int]) -> str:
 @task("pair_counts")
 def _() -> None:
     c = pair_counts([1, 2, 1, 2, 3])
-    assert c[(1, 2)] == 2 and c[(2, 1)] == 1 and c[(2, 3)] == 1
+    assert c[(1, 2)] == 2
+    assert c[(2, 1)] == 1
+    assert c[(2, 3)] == 1
 
 
 @task("merge without overlaps")
@@ -59,7 +63,8 @@ def _() -> None:
 @task("training shortens the corpus")
 def _() -> None:
     merges = train_bpe(CORPUS, 20)
-    assert len(merges) == 20 and sorted(merges.values()) == list(range(256, 276))
+    assert len(merges) == 20
+    assert sorted(merges.values()) == list(range(256, 276))
     assert len(encode(CORPUS, merges)) < 0.4 * len(CORPUS.encode())
 
 

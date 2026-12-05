@@ -39,7 +39,8 @@ def mlp_backward(
 
 def fit_sine(steps: int = 3000, hidden: int = 32, lr: float = 0.02, seed: int = 0) -> float:
     """Fit y = sin(x) on x ∈ [−3, 3] (200 evenly spaced points, shape (200, 1)) with the MLP,
-    He init, zero biases and plain gradient descent on the mean squared error. Return the final MSE."""
+    He init, zero biases and plain gradient descent on the mean squared error.
+    Return the final MSE."""
     raise NotImplementedError
 
 
