@@ -58,6 +58,8 @@ The repo's settings (`PARAMS`, `minutes.py:44`):
 
 **Missing values:** XGBoost learns a default direction for missing values at each split. `chance_of_playing` is **missing, never imputed**, before the repo's own snapshot captures began (spec gap 1). The trees learn "missing" as its own case, instead of inventing a fake value.
 
+<!-- viz 13/1 -->
+
 ## 5. Monotone constraints
 
 Some relationships *must* go one way. A player who started more of his recent matches should never get a *lower* start probability, all else equal. Unconstrained trees can produce such inversions in sparse regions, which produces silly, unstable forecasts. `_train` (line 100) passes:
@@ -94,6 +96,8 @@ The results (walk-forward, 2022/23–2024/25):
 | Appearance given not started | 0.0866 | 0.0029 | 0.157 | 0.156 |
 
 Against naive last-3 shares (A4), the start Brier score is −0.0241, CI [−0.0258, −0.0225].
+
+<!-- viz 13 -->
 
 ## 7. Real-data lessons
 

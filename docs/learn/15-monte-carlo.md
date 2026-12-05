@@ -25,6 +25,8 @@ ARCHITECTURE §8.3 works the numbers. With points sd s ≈ 3 and S = 10,000, the
 
 **The 1/√S law:** halving the error costs 4× the simulations. Spend simulations where the error matters.
 
+<!-- viz 15 -->
+
 ## 3. The algorithm, one fixture at a time
 
 `simulate_fixture` (`src/fplh/sim/simulator.py:246`). The docstring at the top of the file lists the steps:
@@ -54,6 +56,8 @@ We need, for every simulation, a set of exactly 10 outfield starters such that *
 
 Each segment of length w ≤ 1 catches a tooth with probability exactly w, and exactly 10 teeth land in total. The goalkeeper stratum does the same with 1 tooth. Property tests check that **inclusion frequencies match π^S** and that there are always exactly 11 starters with one GK.
 
+<!-- viz 15/1 -->
+
 ## 5. Common random numbers (CRN)
 
 To compare two decisions (captain A or B? model X or Y?), you want the *difference* to be precise, not each estimate. If both are simulated with **the same random draws**, the shared noise cancels:
@@ -69,6 +73,8 @@ The repo uses it in three places:
 - the emulator uses the same seed at every grid point.
 
 Replays are therefore **bit-for-bit identical**, which the reproducibility tests check.
+
+<!-- viz 15/2 -->
 
 ## 6. Coherence, enforced by tests
 

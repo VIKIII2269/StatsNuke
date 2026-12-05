@@ -52,6 +52,8 @@ K is the **gain**: how much you trust the new observation relative to your prior
 
 In many dimensions, with state mean **m**, covariance **P** and observation matrix **H**: S = HPHᵀ + R, K = PHᵀS⁻¹, **m** ← **m** + K(y − H**m**), and **P** ← **P** − KSKᵀ. Covariance lets one match update *other* teams too: if we learn that A's attack minus B's defence is high, everything correlated with those adjusts.
 
+<!-- viz 10 -->
+
 ## 4. The real update: Laplace + exact conditioning
 
 Goals are Poisson and xG is Gamma, not Gaussian, so the plain Kalman update doesn't apply. M1's update (`update`, `team_strength.py:205`) does two steps.

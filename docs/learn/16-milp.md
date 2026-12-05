@@ -71,6 +71,8 @@ $$\sigma_p = c^{\text{buy}} + \Big\lfloor\frac{c^{\text{now}} - c^{\text{buy}}}{
 
 *Example:* bought at 7.5 (75), now 8.0 (80). You can sell at 75 + ⌊5/2⌋ = 77, i.e. £7.7m.
 
+<!-- viz 16 -->
+
 ## 6. A solution pool by "no-good cuts"
 
 The user should see near-equivalent alternatives. After each solve, the code adds a constraint that forbids *this* combination of first-week decisions (lines 445–447):
@@ -90,6 +92,8 @@ and solves again, `top_k` times.
 
   This trades a little optimality for a lot of speed, a common and honest engineering compromise.
 - **Correctness:** tests compare against **brute force** on toy instances (`brute_force_single_week`, line 603) and have a violating input for every constraint (`tests/unit/test_milp.py`).
+
+<!-- viz 16/1 -->
 
 ## 8. Limits of the expected-value objective
 

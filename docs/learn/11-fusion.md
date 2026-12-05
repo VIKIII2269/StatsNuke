@@ -32,6 +32,8 @@ $$w = \sigma\big(\alpha_0 + \alpha_1\log(1+\tau) + \alpha_2\,\text{liq}\big)$$
 
 They are close here. They diverge when the inputs disagree a lot.
 
+<!-- viz 11 -->
+
 ## 3. Fitting: scoreline NLL with ridge
 
 The five parameters (α₀, α₁, α₂, b_H, b_A) minimise the **scoreline-grid negative log-likelihood** of observed results under a goal model, G1 in practice, plus a ridge penalty on everything except α₀ (`Fusion.fit`, line 75):

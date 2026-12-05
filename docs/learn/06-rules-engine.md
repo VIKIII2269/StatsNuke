@@ -58,6 +58,8 @@ The benefits of rules as data:
 
 The simulator calls exactly this function on its (S, P) event arrays (`sim/simulator.py:468`). Simulated points therefore follow the *official* rules by construction.
 
+<!-- viz 06 -->
+
 ## 4. Bonus: ranking with ties
 
 Bonus goes to the top three BPS in each match, with FPL's tie rule. `src/fplh/rules/bonus.py` uses **competition ranking**: rank = 1 + (number of players with *strictly* more BPS).
@@ -75,6 +77,8 @@ rank = 1 + (b[..., None, :] > b[..., :, None]).sum(axis=-1)
 ```
 
 For each player i it counts the j with b_j > b_i. Players who did not play get −∞ BPS: they never rank and never push anyone down.
+
+<!-- viz 06/1 -->
 
 ## 5. Team scoring: auto-subs and captaincy
 

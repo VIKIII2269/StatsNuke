@@ -50,6 +50,8 @@ This is the **ReAct** pattern (reason, act, observe, repeat). The rules that mat
 
 In production you rarely hand-write this loop. SDK helpers such as the Python SDK's **Tool Runner** (`client.beta.messages.tool_runner`) drive it for you. Writing it once by hand (the practical) is how you understand what those helpers do.
 
+<!-- viz 19 -->
+
 ## 4. Should it be an agent?
 
 Use the simplest thing that works:

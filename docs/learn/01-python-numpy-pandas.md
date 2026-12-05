@@ -58,6 +58,8 @@ grid = np.outer(poisson.pmf(K, lh), poisson.pmf(K, la))
 
 `[:, None]` adds an axis: `None` is shorthand for `np.newaxis`. You will see it constantly, for example `k[:, None] + k[None, :]` builds the "total goals" table in `markets()`.
 
+<!-- viz 01 -->
+
 ## 4. Boolean masks and `np.where`
 
 ```python

@@ -51,6 +51,8 @@ Empirically, **longshots are overpriced**: implied probabilities overstate them 
 | Power | 0.7863 | 0.1450 | 0.0687 |
 | Shin | 0.7778 | 0.1520 | 0.0701 |
 
+<!-- viz 08 -->
+
 ## 3. Choosing the method by data
 
 You don't pick a de-vig method by taste. `devig_calibration` (`market.py:96`) computes the **log loss of each method's probabilities against actual results** on historical closing prices, and the best one becomes the default (`configs/models/market.yaml`).

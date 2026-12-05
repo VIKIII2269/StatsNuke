@@ -34,6 +34,8 @@ So player goals always add up to team goals (property-tested). Separately estima
 
 **Evidence (A5):** shrunk vs raw goal rates, log loss 0.269 vs 0.349 overall and 0.220 vs 0.449 for players with little history. In the simulator, raw rates cost +0.016 MSE.
 
+<!-- viz 14 -->
+
 ## 2. M7 defensive actions: a threshold problem
 
 From 2025/26, DEF score 2 points for ≥ 10 clearances/blocks/interceptions + tackles, and MID/FWD for ≥ 12 including recoveries (Module 06). `src/fplh/models/defence.py`:
@@ -46,6 +48,8 @@ From 2025/26, DEF score 2 points for ≥ 10 clearances/blocks/interceptions + ta
 The FPL outcome is a threshold: P(C ≥ T) = 1 − F_NB(T − 1) (Module 02). On threshold Brier vs the position-mean model, DEF in 2025/26 scored 0.1297 vs 0.1482, a difference of −0.019, CI [−0.022, −0.015].
 
 *Data caveat:* these counts exist only for 2016/17–2018/19 and from 2025/26, so M7 is the **one documented exception** to the untouched 2025/26 holdout. It is evaluated within-season, walk-forward.
+
+<!-- viz 14/1 -->
 
 ## 3. M8 saves
 

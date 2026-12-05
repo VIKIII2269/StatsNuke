@@ -30,6 +30,8 @@ $$\frac{d\ell}{d\lambda} = \frac{7}{\lambda} - 5 = 0 \;\Rightarrow\; \hat\lambda
 
 For a Poisson, the MLE is the sample mean. That is reassuring, but the general method matters more, because most models have no closed form.
 
+<!-- viz 03 -->
+
 ## 3. Derivatives: the minimum you need
 
 A derivative is a **slope**: how fast f changes as x changes.

@@ -98,6 +98,8 @@ As k → ∞ the extra variance vanishes and you are back to Poisson. M7 (defenc
 
 In SciPy, `nbinom(n, p)` uses n = k and p = k/(k + μ). You will convert between the two forms in the practical.
 
+<!-- viz 02 -->
+
 ## 4. Threshold events and the CDF
 
 FPL rewards thresholds. A defender earns defensive-contribution points if clearances + blocks + interceptions + tackles **≥ 10**:
@@ -115,6 +117,8 @@ $$\text{logit}(p) = \log\frac{p}{1-p}\in(-\infty,\infty), \qquad \sigma(x) = \fr
 These are inverses. Logistic regression, XGBoost's `binary:logistic`, fusion weights (`models/fusion.py:36`) and the substitution-era shift of M4 (`models/minutes.py:175`) all work on the logit scale. There, adding δ moves every probability in the same direction without leaving [0, 1].
 
 Worked example: p = 0.2 has logit log(0.25) = −1.386. Add δ = 0.5 to get −0.886, and σ(−0.886) = 0.292.
+
+<!-- viz 02/1 -->
 
 ## 6. Logs, because likelihoods multiply
 

@@ -50,6 +50,8 @@ For *expected points*, mean squared error is proper for the mean. The exit-gate 
 
 FPL decisions depend on *ordering* players, so the repo also reports **Spearman correlation within position** (`spearman_within`, `metrics.py:95`) and **top-10 precision**. A model can have a decent MSE and still rank poorly.
 
+<!-- viz 07 -->
+
 ## 2. Calibration
 
 **Calibrated:** among all the times you said 30 %, the event happened about 30 % of the time.
@@ -118,6 +120,8 @@ The repo also applies the **Harvey–Leybourne–Newbold correction** and Studen
 - **Power:** can the test detect the effect at all? In the Phase 4 replay, gameweek scores have sd ≈ 15. With n = 110 gameweeks, the standard error of a mean difference is roughly 15/√110 ≈ 1.4 points. Detecting a true effect with 80 % power at the 5 % level needs it to be about (1.96 + 0.84) × 1.4 ≈ **4 points per gameweek**. The simulator's real edge (+2.3) is about half that, so the gate *could not* pass with three seasons, even if the edge is real.
 
 **Pre-registration.** The gates were fixed *before* seeing results. Where a change was made after seeing a result (the fusion ridge, Module 11), the plan reports **both** runs. That is how you avoid fooling yourself.
+
+<!-- viz 07/1 -->
 
 ## Check yourself
 

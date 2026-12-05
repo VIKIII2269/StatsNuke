@@ -55,6 +55,8 @@ Two neat facts, which you can check from the formulas:
 
 In code (`g1_grid`, line 42), the τ factors are multiplied in place, the grid is clipped at a tiny positive value, and it is renormalised.
 
+<!-- viz 09 -->
+
 ## 4. G2: bivariate Poisson with diagonal inflation
 
 A shared component creates positive correlation:

@@ -61,6 +61,8 @@ Three design choices make it hard to leak by accident:
 
 `restrict(D_g)` (line 90) returns the information set at an *earlier* deadline. Models use it to build training rows "as they would have looked" at each past deadline. Asking for a *later* deadline raises.
 
+<!-- viz 05 -->
+
 ## 5. Proving it: the future-shuffle test
 
 Filtering is necessary but not sufficient, because code can always find a back door. `src/fplh/features/leakage.py` adds a *behavioural* test:

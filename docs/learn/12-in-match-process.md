@@ -89,6 +89,8 @@ Two details:
 - `_poisson` (line 52) draws Poisson counts by inverting the CDF with a uniform u. λ per minute is tiny, so counts above 4 are negligible.
 - **Common random numbers:** uniforms are drawn per slot for the *simulation axis only* and shared across fixtures (docstring, lines 5–7). Neighbouring input rates then give smoothly varying outputs, which the emulator needs.
 
+<!-- viz 12 -->
+
 ## 7. The emulator: making a slow simulator invertible
 
 To use market prices (Module 08) with G6, you need the inverse map: "which nominal rates give mean goals (1.5, 1.1)?" Nominal ≠ mean, because game state, the time profile and stoppage all bend the totals. Simulating inside an optimiser loop would be far too slow. So `src/fplh/sim/emulator.py` builds an **emulator**, a cheap smooth surrogate:

@@ -63,6 +63,8 @@ The jitter matters. If many clients retry on the same schedule, they hammer the 
 
 **Budgets with hard guarantees.** The Odds API free plan gives 500 credits a month. `collectors/odds_budget.py` plans the month by priority: closing odds, then pre-lineup, deadline, props, spare. It re-reads the *live* remaining credits before **every** call and refuses any call that would leave fewer than 10. Simulated on real months, runs spend 489–490 credits and never cross the floor, even with half the hourly runs missed.
 
+<!-- viz 18 -->
+
 ## 6. Scheduling and storage in the real world
 
 `.github/workflows/collect.yml` is a **stopgap scheduler**. Cron runs every 3 hours, hourly near deadlines, and once a day after lockdown. Where no bucket is configured, data are committed to a separate `data-bronze` branch. The plan quantifies the cost (≈ 0.7–1 GB per season bloating clones) and the exit (move to an S3-compatible bucket, then a VPS with Dagster in Phase 6). "Good enough now, with a documented path to proper" is a valid engineering decision when it is made consciously.

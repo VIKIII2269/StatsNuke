@@ -51,9 +51,26 @@ def q(**kw: object) -> quiz.Question:
 # ------------------------------------------------------------------ banks
 
 
+def _lesson_ids() -> set[str]:
+    ids = {p.name[:2] for p in LEARN.glob("[0-9][0-9]-*.md")}
+    for folder, prefix in quiz.TRACKS.items():
+        ids |= {prefix + p.name[:2] for p in (LEARN / "tracks" / folder).glob("[0-9][0-9]-*.md")}
+    return ids
+
+
+LESSONS = [*LEARN.glob("*.md"), *LEARN.glob("tracks/*/*.md")]
+
+
 def test_every_lesson_has_a_bank_and_every_bank_a_lesson() -> None:
-    lessons = {p.name[:2] for p in LEARN.glob("[0-9][0-9]-*.md")}
+    lessons = _lesson_ids()
     assert lessons == set(BANKS), lessons ^ set(BANKS)
+
+
+def test_module_keys_and_tracks() -> None:
+    assert quiz.module_key("4") == "04"
+    assert quiz.module_key("l3") == "L03"
+    assert quiz.module_key("A08") == "A08"
+    assert [quiz.track_of(m) for m in ("07", "L12", "a2")] == ["S", "L", "A"]
 
 
 def test_question_ids_are_unique_and_prefixed_by_module() -> None:
@@ -101,7 +118,7 @@ def test_free_questions_have_rubrics() -> None:
 
 
 def test_lesson_links_resolve() -> None:
-    for md in LEARN.glob("*.md"):
+    for md in LESSONS:
         for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", md.read_text()):
             if target.startswith("http"):
                 continue
@@ -110,11 +127,41 @@ def test_lesson_links_resolve() -> None:
 
 def test_code_references_point_at_real_lines() -> None:
     root = LEARN.parents[1]
-    for md in LEARN.glob("*.md"):
+    for md in LESSONS:
         for path, line in re.findall(r"`(src/fplh/[\w/]+\.py):(\d+)", md.read_text()):
             f = root / path
             assert f.exists(), f"{md.name}: {path}"
             assert int(line) <= len(f.read_text().splitlines()), f"{md.name}: {path}:{line}"
+
+
+def test_inline_figure_markers_are_well_formed() -> None:
+    for md in LESSONS:
+        for line in md.read_text().splitlines():
+            if "<!-- viz" in line:
+                assert re.fullmatch(r"<!-- viz [A-Z]?\d\d(/\d+)? -->", line.strip()), (md.name, line)
+
+
+TRACK_EXERCISES = sorted(
+    p for p in LEARN.glob("tracks/*/exercises/ex[0-9][0-9]_*.py") if p.parent.name == "exercises"
+)
+
+
+@pytest.mark.parametrize("script", TRACK_EXERCISES, ids=lambda p: f"{p.parts[-3]}/{p.name}")
+def test_track_solutions_pass_and_stubs_fail(script: Path) -> None:
+    import os
+    import subprocess
+
+    env = {k: v for k, v in os.environ.items() if k != "LEARN_SOLUTIONS"}
+    stub = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, env=env)
+    assert stub.returncode == 1, stub.stdout + stub.stderr
+    assert "TODO" in stub.stdout
+    sol = subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        env={**env, "LEARN_SOLUTIONS": "1"},
+    )
+    assert sol.returncode == 0, sol.stdout + sol.stderr
 
 
 # ------------------------------------------------------------------ grading

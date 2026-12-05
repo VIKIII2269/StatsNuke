@@ -44,6 +44,8 @@ Read it left to right:
 5. **Decide** (`src/fplh/optimize/`). A mixed-integer linear program (MILP) picks the squad, XI, captain, transfers and chips that maximise expected points over the next few gameweeks.
 6. **Check** (`src/fplh/evaluate/`, `src/fplh/delivery/`). Walk-forward evaluation, a full season replay, and a paper betting ledger measure whether any of this beats simpler methods.
 
+<!-- viz 00 -->
+
 ## 3. Why it is built in phases with exit gates
 
 The project is built in phases. **A phase is done when its exit gate passes, not when a date arrives** (`docs/IMPLEMENTATION_PLAN.md`):

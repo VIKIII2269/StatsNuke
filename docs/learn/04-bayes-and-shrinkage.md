@@ -55,6 +55,8 @@ $$\mathbb E[r\mid\text{data}] = \underbrace{w}_{\text{data weight}}\cdot\frac{S}
 
 The two players with the same raw rate (3.33) get different estimates, because the starter has proved it over more minutes.
 
+<!-- viz 04 -->
+
 ## 3. How strong should the prior be? Method of moments
 
 α decides how much the group pulls. The repo **estimates it from the data** (this is called *empirical Bayes*) in `src/fplh/models/shrinkage.py:38`:

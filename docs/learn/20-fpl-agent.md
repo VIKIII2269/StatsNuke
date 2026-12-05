@@ -28,6 +28,8 @@ Each tool definition has a **description written as a prompt**, with units, rang
 
 Not in the list: anything that bets, transfers, writes files or touches the network. **Least privilege:** the agent can't do what no tool does.
 
+<!-- viz 20 -->
+
 ## 3. The loop, line by line
 
 `run()` in `fpl_agent.py`:

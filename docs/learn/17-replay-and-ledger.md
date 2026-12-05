@@ -78,6 +78,10 @@ On 499 paper bets over 2022/23–2024/25:
 
 **Research note (paper only).** A no-model strategy that compares soft-book prices against the *sharp* early price had +3.2 % CLV over nine seasons. The plan records it as a benchmark, with the caveat that real accounts get limited fast.
 
+<!-- viz 17 -->
+
+<!-- viz 17/1 -->
+
 ## 4. What this module teaches
 
 1. **Evaluate at the level of the decision** when you can, because models can be "better" in ways decisions don't reward.

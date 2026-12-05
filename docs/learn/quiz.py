@@ -1,9 +1,13 @@
-"""Quiz runner and score tracker for the StatsNuke course (docs/learn).
+"""Quiz runner and score tracker for the Learning Lab course (docs/learn).
+
+Three tracks share one tracker: StatsNuke modules are ``00``–``21``, the LLM track ``L00``–``L16``
+(``tracks/llm``) and the agents track ``A00``–``A08`` (``tracks/agents``). Module ids are
+case-insensitive and may drop the leading zero: ``l3`` means ``L03``.
 
 Run from the repository root:
 
     uv run python docs/learn/quiz.py list              # modules, question counts, mastery
-    uv run python docs/learn/quiz.py take 04           # one module's quiz
+    uv run python docs/learn/quiz.py take 04           # one module's quiz (or L09, A03)
     uv run python docs/learn/quiz.py review            # spaced repetition over everything
     uv run python docs/learn/quiz.py exam              # the mixed final exam
     uv run python docs/learn/quiz.py practicals        # run the exercise scripts, record pass/fail
@@ -38,6 +42,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 BANKS = HERE / "quizzes"
 EXERCISES = HERE / "exercises"
+TRACKS = {"llm": "L", "agents": "A"}  # tracks/<dir> -> module id prefix
 PROGRESS = HERE / "progress"
 SCORES_CSV = PROGRESS / "scores.csv"
 QUESTIONS_JSON = PROGRESS / "questions.json"
@@ -127,9 +132,27 @@ def _question(module: str, raw: dict[str, Any]) -> Question:
     )
 
 
+def module_key(module: str) -> str:
+    """Canonical module id: '4' -> '04', 'l3' -> 'L03', 'A08' -> 'A08'."""
+    m = re.fullmatch(r"([A-Za-z]?)(\d+)", module.strip())
+    if not m:
+        return module.strip()
+    return m.group(1).upper() + m.group(2).zfill(2)
+
+
+def track_of(module: str) -> str:
+    """'S' for the StatsNuke modules, otherwise the id's letter prefix."""
+    key = module_key(module)
+    return key[0] if key[:1].isalpha() else "S"
+
+
+def bank_dirs() -> list[Path]:
+    return [BANKS, *(HERE / "tracks" / d / "quizzes" for d in TRACKS)]
+
+
 def load_bank(path: Path) -> Bank:
     raw = yaml.safe_load(path.read_text())
-    module = str(raw["module"]).zfill(2)
+    module = module_key(str(raw["module"]))
     questions = tuple(_question(module, q) for q in raw["questions"])
     ids = [q.id for q in questions]
     if len(set(ids)) != len(ids):
@@ -137,8 +160,10 @@ def load_bank(path: Path) -> Bank:
     return Bank(module=module, title=str(raw["title"]), path=path, questions=questions)
 
 
-def load_banks(directory: Path = BANKS) -> dict[str, Bank]:
-    banks = [load_bank(p) for p in sorted(directory.glob("*.yaml"))]
+def load_banks(directory: Path | None = None) -> dict[str, Bank]:
+    """Every bank of every track (or only those in ``directory``)."""
+    dirs = [directory] if directory else bank_dirs()
+    banks = [load_bank(p) for d in dirs if d.exists() for p in sorted(d.glob("*.yaml"))]
     return {b.module: b for b in banks}
 
 
@@ -318,10 +343,17 @@ def coverage(row: dict[str, str], n_questions: int) -> float:
     return len(json.loads(detail)) / n_questions
 
 
-def practical_modules(directory: Path = EXERCISES) -> dict[str, Path]:
+def practical_modules(directory: Path | None = None) -> dict[str, Path]:
+    """Module id -> exercise script, across every track (or only ``directory``)."""
+    dirs = (
+        [(directory, "")]
+        if directory
+        else [(EXERCISES, ""), *((HERE / "tracks" / d / "exercises", p) for d, p in TRACKS.items())]
+    )
     out: dict[str, Path] = {}
-    for p in sorted(directory.glob("ex[0-9][0-9]_*.py")):
-        out[p.name[2:4]] = p
+    for folder, prefix in dirs:
+        for p in sorted(folder.glob("ex[0-9][0-9]_*.py")):
+            out[prefix + p.name[2:4]] = p
     return out
 
 
@@ -331,7 +363,7 @@ def module_status(
     practicals: dict[str, Path],
 ) -> list[ModuleStatus]:
     out = []
-    for module, bank in sorted(banks.items()):
+    for module, bank in sorted(banks.items(), key=lambda kv: ("SLA".index(track_of(kv[0])), kv[0])):
         st = ModuleStatus(
             module, bank.title, len(bank.questions), has_practical=module in practicals
         )
@@ -524,11 +556,11 @@ def _input(prompt: str) -> str:
 
 # ---------------------------------------------------------------- CLI
 
-app = typer.Typer(no_args_is_help=True, help="StatsNuke course: quizzes, practicals and scores.")
+app = typer.Typer(no_args_is_help=True, help="Learning Lab: quizzes, practicals and scores.")
 
 
 def _resolve(banks: dict[str, Bank], module: str) -> Bank:
-    key = module.zfill(2)
+    key = module_key(module)
     if key not in banks:
         raise typer.BadParameter(f"no quiz bank for module {module!r}; try `list`")
     return banks[key]
@@ -539,7 +571,12 @@ def list_cmd() -> None:
     """Modules, question counts and mastery."""
     banks = load_banks()
     statuses = module_status(banks, read_scores(), practical_modules())
+    names = {"S": "StatsNuke forecasting", "L": "LLM maths & engineering", "A": "Agentic AI"}
+    track = ""
     for s in statuses:
+        if track_of(s.module) != track:
+            track = track_of(s.module)
+            typer.echo(f"\n{names[track]}")
         mark = "✓" if s.mastered else " "
         best = "" if s.best is None else f" best {s.best:.0f}%"
         typer.echo(f"{mark} {s.module} {s.title} ({s.n_questions} questions){best}")
@@ -573,7 +610,7 @@ def review(
     pool = [q for b in banks.values() for q in b.questions]
     seen_modules = {k.split("-")[0][1:] for k in load_history()}
     if module:
-        pool = [q for q in pool if q.module == module.zfill(2)]
+        pool = [q for q in pool if q.module == module_key(module)]
     elif seen_modules:
         pool = [q for q in pool if q.module in seen_modules]  # review what you've studied
     qs = review_order(pool, load_history(), random.Random(seed))[:n]
@@ -589,10 +626,13 @@ def review(
 def exam(
     per_module: Annotated[int, typer.Option(help="Questions drawn from each module.")] = 2,
     minutes: Annotated[float, typer.Option(help="Time limit.")] = 60.0,
+    track: Annotated[str | None, typer.Option(help="Only this track: S, L or A.")] = None,
     seed: Annotated[int | None, typer.Option()] = None,
 ) -> None:
-    """The final exam: questions from every module, timed."""
+    """The final exam: questions from every module (of one track, or all), timed."""
     banks = load_banks()
+    if track:
+        banks = {k: b for k, b in banks.items() if track_of(k) == track.upper()}
     rng = random.Random(seed)
     qs: list[Question] = []
     for bank in banks.values():
@@ -612,7 +652,7 @@ def practicals(
     """Run the exercise scripts; each passes when every task in it is solved."""
     scripts = practical_modules()
     if module:
-        scripts = {k: v for k, v in scripts.items() if k == module.zfill(2)}
+        scripts = {k: v for k, v in scripts.items() if k == module_key(module)}
     for mod, path in scripts.items():
         env = {k: v for k, v in os.environ.items() if k != "LEARN_SOLUTIONS"}
         proc = subprocess.run(
