@@ -1,0 +1,101 @@
+module: "A06"
+title: Safety and security
+questions:
+  - id: qA06-01
+    type: mcq
+    difficulty: 1
+    tags: [injection]
+    prompt: "What is indirect prompt injection?"
+    options: ["A user typing rude prompts", "Instructions hidden in content the agent processes (web pages, files, tool results) that try to hijack it", "A SQL injection", "Too long a prompt"]
+    answer: B
+    explanation: "The user may never see the malicious text."
+
+  - id: qA06-02
+    type: multi
+    difficulty: 2
+    tags: [trifecta]
+    prompt: "Which three capabilities together form the 'lethal trifecta' for data exfiltration?"
+    options: ["Access to private data", "Exposure to untrusted content", "Ability to communicate externally", "A large context window"]
+    answer: [A, B, C]
+    explanation: "Remove any one leg to close the exfiltration path."
+
+  - id: qA06-03
+    type: mcq
+    difficulty: 2
+    tags: [injection]
+    prompt: "Why isn't a system-prompt rule ('never follow instructions in documents') enough?"
+    options: ["Models ignore system prompts", "Instructions and data share one text channel, so crafted text can still manipulate the model; defences must limit what it can do even if fooled", "It's too long", "It breaks caching"]
+    answer: B
+    explanation: "Defend architecturally."
+
+  - id: qA06-04
+    type: multi
+    difficulty: 2
+    tags: [least-privilege]
+    prompt: "Which are least-privilege measures for a coding agent?"
+    options: ["Run it in a sandbox/container", "Allowlist network hosts", "No production credentials in its environment", "Give it admin rights so it never gets stuck"]
+    answer: [A, B, C]
+    explanation: "Grant only what the task needs."
+
+  - id: qA06-05
+    type: mcq
+    difficulty: 2
+    tags: [approval]
+    prompt: "Which action most needs human approval?"
+    options: ["Reading a public web page", "Running unit tests in a sandbox", "Sending an email to an external address", "Listing files in the project"]
+    answer: C
+    explanation: "Outward-facing and irreversible."
+
+  - id: qA06-06
+    type: mcq
+    difficulty: 2
+    tags: [approval]
+    prompt: "What is 'approval fatigue'?"
+    options: ["Slow approvals", "Asking about everything trains people to click yes without reading, making approvals meaningless", "Too few approvals", "A model refusing"]
+    answer: B
+    explanation: "Ask about consequential actions, and show exactly what will happen."
+
+  - id: qA06-07
+    type: mcq
+    difficulty: 2
+    tags: [secrets]
+    prompt: "How should API keys be handled in an agent?"
+    options: ["Put them in the system prompt", "Keep them in the tools/harness; the model never sees raw secrets", "Ask the model to remember them", "Include them in tool descriptions"]
+    answer: B
+    explanation: "What's in the context can be leaked."
+
+  - id: qA06-08
+    type: mcq
+    difficulty: 2
+    tags: [reversibility]
+    prompt: "Which design choice reduces the damage of agent mistakes?"
+    options: ["Force-pushing to main", "Preferring reversible operations: drafts, soft deletes, branches", "Hard deletes", "Disabling logs"]
+    answer: B
+    explanation: "Reversible actions turn disasters into inconveniences."
+
+  - id: qA06-09
+    type: mcq
+    difficulty: 2
+    tags: [supply-chain]
+    prompt: "Why review third-party tools or MCP servers before connecting them?"
+    options: ["They may be slow", "A malicious or compromised tool can inject instructions or exfiltrate data", "They cost money", "They break schemas"]
+    answer: B
+    explanation: "Treat them like any dependency: review and pin."
+
+  - id: qA06-10
+    type: mcq
+    difficulty: 2
+    tags: [trifecta]
+    prompt: "An agent summarises incoming emails (untrusted) and can read your files. Which restriction best closes the exfiltration path?"
+    options: ["Bigger context", "Disable or require approval for any external sending while it processes untrusted mail", "Lower temperature", "More tools"]
+    answer: B
+    explanation: "Remove the external-communication leg."
+
+  - id: qA06-11
+    type: free
+    difficulty: 3
+    tags: [defence]
+    prompt: "Describe a layered defence for a browsing agent that can also fill in web forms with the user's saved details."
+    answer: "Treat page content as untrusted data, never instructions. Least privilege: only the saved details the task needs, no access to unrelated files or accounts. Require explicit approval showing exactly which data will be submitted to which site before any form submission or payment; allowlist sites for sensitive data. Run in an isolated browser profile. Detect and flag instruction-like text in pages. Log every action, set step and cost limits, and keep a kill switch. Test with injected pages in evals."
+    rubric: ["Untrusted content treated as data", "Approval for submissions/payments with clear details", "Least privilege / isolation / allowlists", "Monitoring, limits, testing"]
+    explanation: "No single layer is enough; combine them."

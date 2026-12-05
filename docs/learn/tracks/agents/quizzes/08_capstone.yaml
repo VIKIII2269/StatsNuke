@@ -1,0 +1,93 @@
+module: "A08"
+title: Capstone agent
+questions:
+  - id: qA08-01
+    type: mcq
+    difficulty: 1
+    tags: [loop]
+    prompt: "After a model response with stop_reason 'tool_use', what do you append to the messages before running tools?"
+    options: ["A summary of the response", "The assistant's content, unchanged (thinking and tool_use blocks included)", "Only the text blocks", "Nothing"]
+    answer: B
+    explanation: "Modifying it breaks the conversation's integrity."
+
+  - id: qA08-02
+    type: mcq
+    difficulty: 2
+    tags: [stop-reason]
+    prompt: "stop_reason is 'max_tokens'. What happened?"
+    options: ["The task is complete", "The response was cut off at the token limit; the answer may be incomplete", "The model refused", "A tool failed"]
+    answer: B
+    explanation: "Raise max_tokens or ask the model to continue."
+
+  - id: qA08-03
+    type: mcq
+    difficulty: 2
+    tags: [guardrails]
+    prompt: "read_note(name) receives '../../.env'. What should happen?"
+    options: ["Read it: the model asked", "Refuse with an is_error result: the path resolves outside the notes folder", "Crash", "Return an empty string silently"]
+    answer: B
+    explanation: "Resolve paths and check they stay inside the sandbox."
+
+  - id: qA08-04
+    type: mcq
+    difficulty: 2
+    tags: [guardrails]
+    prompt: "Why must the calculator tool never use Python's eval on the model's expression?"
+    options: ["eval is slow", "eval runs arbitrary code, so an injected expression could do anything", "eval can't do arithmetic", "It's deprecated"]
+    answer: B
+    explanation: "Parse a small arithmetic grammar instead."
+
+  - id: qA08-05
+    type: multi
+    difficulty: 2
+    tags: [design]
+    prompt: "Which belong in a production-ready version of the capstone agent?"
+    options: ["A step limit and a cost limit", "Retries with backoff around model calls", "A trace of every tool call", "Approval before writing notes", "Letting the model edit its own system prompt"]
+    answer: [A, B, C, D]
+    explanation: "The last one is a security hole."
+
+  - id: qA08-06
+    type: mcq
+    difficulty: 2
+    tags: [tool-runner]
+    prompt: "What does the SDK's Tool Runner do?"
+    options: ["Fine-tunes the model", "Drives the same call-tools-append-results loop for you", "Hosts tools on a server", "Validates JSON Schema only"]
+    answer: B
+    explanation: "Write the loop by hand once so you know what it automates."
+
+  - id: qA08-07
+    type: mcq
+    difficulty: 2
+    tags: [testing]
+    prompt: "Why test the agent loop against a scripted fake client?"
+    options: ["It's more accurate than the real model", "It's deterministic, free and offline, so loop logic (ids, error handling, limits) can be tested exactly", "The API forbids testing", "To train the model"]
+    answer: B
+    explanation: "Test the harness separately from the model's behaviour."
+
+  - id: qA08-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, kelly]
+    prompt: "The demo note on Kelly staking: p = 0.55 at decimal odds 2.0. What is the full Kelly fraction (p·o − 1)/(o − 1)?"
+    answer: 0.1
+    tolerance: 0.0001
+    check: "(0.55 * 2.0 - 1) / (2.0 - 1)"
+    explanation: "(1.1 − 1)/1 = 0.1 of the bankroll (paper only, as in Track S module 17)."
+
+  - id: qA08-09
+    type: mcq
+    difficulty: 2
+    tags: [protocol]
+    prompt: "The model calls search_notes and calculator in one turn. One succeeds; the other gets invalid input. What goes back?"
+    options: ["Only the success", "One user message with both tool_results: the success, and the failure with is_error: true", "An exception", "Two separate messages"]
+    answer: B
+    explanation: "Every tool_use gets a result, together."
+
+  - id: qA08-10
+    type: free
+    difficulty: 3
+    tags: [extension]
+    prompt: "Pick one capstone extension and describe how you'd implement and verify it."
+    answer: "Example, evals: write 10 tasks with checkable answers (e.g. computed numbers, which note contains a fact); run each 5 times against the agent; score outcomes automatically; report pass@1 and pass^5 with cost per task; compare a variant (different prompt or model) on the same tasks with a paired comparison. Verification: the harness reproduces scores on reruns with a fixed scripted client, and the live numbers come with intervals."
+    rubric: ["Concrete implementation steps", "A measurable verification", "Connects to the relevant module (A02/A04/A05/A06/A07)"]
+    explanation: "An extension is done when you can show it works."

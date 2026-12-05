@@ -9,6 +9,27 @@ This course teaches you everything you need to build this repository from scratc
 
 Every module ends with a **graded quiz**, and most also have a **coding practical**. Your scores are recorded, so you can see what you have mastered and what to revise.
 
+## Three tracks, one tracker
+
+| Track | Modules | Where | What it covers |
+|---|---|---|---|
+| **S · StatsNuke forecasting** | `00`–`21` | this folder | the maths, models and engineering of this repo (roadmap below) |
+| **L · LLM maths & engineering** | `L00`–`L16` | [`tracks/llm/`](tracks/llm/) | vectors, backprop, optimisers, information theory, neural nets, tokenisation, embeddings and RoPE, attention, the transformer, training at scale, scaling laws, inference, quantisation/LoRA/MoE, post-training and evals, retrieval |
+| **A · Agentic AI** | `A00`–`A08` | [`tracks/agents/`](tracks/agents/) | the agent loop, tool design, context and memory, planning and reliability, multi-agent systems, agent evals, safety, production engineering, and a capstone agent |
+
+Every module has a lesson, a quiz bank and (mostly) a practical. `quiz.py` handles all three tracks: module ids are case-insensitive, so `quiz.py take l9` means `L09`; `quiz.py exam --track L` draws only from one track.
+
+## The interactive web app
+
+`web/` is the **Learning Lab**: a single page with every lesson, **interactive figures inside the lessons** (drag vectors, train a tiny network live, step through attention, BPE merges, sampling, the agent loop, and the StatsNuke labs), quizzes graded like `quiz.py`, spaced review, timed exams per track and a progress page that exports to `progress/scores.csv`. To run it locally:
+
+```bash
+uv run python docs/learn/web/build.py          # after editing any lesson or quiz bank
+cd docs/learn/web && python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+In a lesson's Markdown, a line `<!-- viz L09 -->` (or `<!-- viz L09/1 -->` for the second figure) mounts that module's figure at that point; GitHub hides the comment.
+
 ## How to study
 
 ```bash
@@ -21,7 +42,7 @@ uv run python docs/learn/quiz.py list                    # modules and your mast
 uv run python docs/learn/quiz.py practicals              # records which practicals pass
 uv run python docs/learn/quiz.py report                  # scores, weakest topics, what next
 uv run python docs/learn/quiz.py review                  # spaced repetition of what you missed
-uv run python docs/learn/quiz.py exam                    # the final exam (module 21)
+uv run python docs/learn/quiz.py exam                    # the final exam (module 21); --track S|L|A for one track
 ```
 
 **Mastery.** A module counts as mastered when your best quiz score is at least **80 %** and its practical passes. Questions are weighted by difficulty (1–3 points). Only attempts that cover at least 60 % of a module's questions count toward mastery; shorter quizzes still feed review and the weak-topic statistics.

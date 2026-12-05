@@ -1,0 +1,102 @@
+module: "A02"
+title: Context engineering and memory
+questions:
+  - id: qA02-01
+    type: mcq
+    difficulty: 1
+    tags: [context]
+    prompt: "What does the model know about the task at a given step?"
+    options: ["Everything from previous sessions", "Only what's in its current context window", "Whatever is in its training data about you", "The harness's internal state automatically"]
+    answer: B
+    explanation: "Context is working memory."
+
+  - id: qA02-02
+    type: mcq
+    difficulty: 2
+    tags: [growth]
+    prompt: "What usually makes up most of a long agent run's context?"
+    options: ["The system prompt", "Tool results (file contents, search results, logs)", "The user's first message", "Special tokens"]
+    answer: B
+    explanation: "Hence: concise tool outputs and clearing stale results."
+
+  - id: qA02-03
+    type: mcq
+    difficulty: 2
+    tags: [compaction]
+    prompt: "What should a good compaction summary keep?"
+    options: ["Every raw tool output", "Goals, decisions made, current state and open problems", "Only the last message", "Nothing: just truncate"]
+    answer: B
+    explanation: "Drop raw outputs, keep what matters for continuing."
+
+  - id: qA02-04
+    type: numeric
+    difficulty: 3
+    tags: [compute, caching]
+    prompt: "A 50k-token prefix is reused for 40 calls. Cache write costs 1.25×, reads 0.1× the base input price. What fraction of the uncached cost do you pay for the prefix? (3 d.p.)"
+    answer: 0.129
+    tolerance: 0.001
+    check: "(1.25 + 39 * 0.1) / 40"
+    explanation: "(1.25 + 3.9)/40 = 0.129."
+
+  - id: qA02-05
+    type: mcq
+    difficulty: 2
+    tags: [caching]
+    prompt: "Where should stable content go for prompt caching to work?"
+    options: ["At the end", "At the start, forming an identical prefix; changing content goes last", "Anywhere", "In the tool results"]
+    answer: B
+    explanation: "Any change invalidates everything after it."
+
+  - id: qA02-06
+    type: mcq
+    difficulty: 2
+    tags: [long-context]
+    prompt: "What is 'lost in the middle'?"
+    options: ["Truncated outputs", "Models use information in the middle of a very long context less reliably than at the start or end", "A tokenizer bug", "Caching misses"]
+    answer: B
+    explanation: "Placement and pruning matter."
+
+  - id: qA02-07
+    type: multi
+    difficulty: 2
+    tags: [memory]
+    prompt: "Which give an agent memory beyond its context window?"
+    options: ["Notes and plans written to files", "Structured task state kept by the harness", "Retrieval over past interactions", "A higher temperature"]
+    answer: [A, B, C]
+    explanation: "Temperature is unrelated."
+
+  - id: qA02-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, growth]
+    prompt: "An agent adds about 3,000 tokens per step to a 10,000-token starting context. After how many steps does it pass a 200,000-token window? (smallest whole number of steps)"
+    answer: 64
+    tolerance: 0
+    explanation: "10,000 + 3,000n > 200,000 ⇒ n > 63.3, so 64 steps."
+
+  - id: qA02-09
+    type: mcq
+    difficulty: 2
+    tags: [subagents]
+    prompt: "How do subagents help with context?"
+    options: ["They share one context", "A subtask runs in a fresh, clean context and only its condensed result returns to the main agent", "They remove the system prompt", "They make the model bigger"]
+    answer: B
+    explanation: "Isolation keeps the main context lean (A04)."
+
+  - id: qA02-10
+    type: mcq
+    difficulty: 2
+    tags: [risk]
+    prompt: "Why is long-term memory a security concern?"
+    options: ["It is slow", "Injected content saved to memory can influence future sessions (memory poisoning)", "It uses too many tokens", "It can't be deleted"]
+    answer: B
+    explanation: "Review what gets stored; let users inspect and delete it."
+
+  - id: qA02-11
+    type: free
+    difficulty: 3
+    tags: [design]
+    prompt: "Design a context strategy for a coding agent working for 200 steps on one feature."
+    answer: "Keep a stable system prompt and tool list first (cached). Write a plan and to-do list to a file and update it. Return concise tool outputs (relevant lines, truncated logs). Clear or summarise old tool results once acted on. When the context passes a threshold, compact the history into a summary of goals, decisions, files changed, current status and open issues. Delegate isolated investigations to subagents. Re-read the plan file after compaction."
+    rubric: ["Stable cached prefix", "External notes/plan file", "Prune/compact old results with a summary of decisions/state", "Concise tool outputs or subagents"]
+    explanation: "Context engineering is the central skill of long-running agents."

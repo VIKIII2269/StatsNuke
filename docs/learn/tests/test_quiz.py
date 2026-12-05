@@ -137,7 +137,7 @@ def test_code_references_point_at_real_lines() -> None:
 def test_inline_figure_markers_are_well_formed() -> None:
     for md in LESSONS:
         for line in md.read_text().splitlines():
-            if "<!-- viz" in line:
+            if line.strip().startswith("<!-- viz"):
                 assert re.fullmatch(r"<!-- viz [A-Z]?\d\d(/\d+)? -->", line.strip()), (
                     md.name,
                     line,

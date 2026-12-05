@@ -1,0 +1,101 @@
+module: "A01"
+title: Tool use and structured output
+questions:
+  - id: qA01-01
+    type: multi
+    difficulty: 1
+    tags: [protocol]
+    prompt: "What does each tool definition sent to the model contain?"
+    options: ["A name", "A description", "An input schema (JSON Schema)", "The tool's source code"]
+    answer: [A, B, C]
+    explanation: "The model never sees your implementation."
+
+  - id: qA01-02
+    type: mcq
+    difficulty: 2
+    tags: [protocol]
+    prompt: "The model requests three tools in one turn. How do you return the results?"
+    options: ["Three separate user messages", "One user message with three tool_result blocks, each with the matching tool_use_id", "Only the first result", "In the system prompt"]
+    answer: B
+    explanation: "All results together, matched by id."
+
+  - id: qA01-03
+    type: mcq
+    difficulty: 2
+    tags: [errors]
+    prompt: "A tool gets invalid input. What should the harness do?"
+    options: ["Raise an exception and stop the run", "Return a tool_result with is_error: true and a message explaining how to fix the call", "Silently ignore it", "Retry with random input"]
+    answer: B
+    explanation: "Models recover well from specific error messages."
+
+  - id: qA01-04
+    type: mcq
+    difficulty: 2
+    tags: [design]
+    prompt: "Which tool description is best?"
+    options: ["'search'", "'Searches stuff'", "'Search the internal wiki for policy documents. Use for questions about company rules; not for code. Returns up to k titles with ids.'", "'API v2 endpoint /q'"]
+    answer: C
+    explanation: "Say what, when, when not, and what comes back."
+
+  - id: qA01-05
+    type: multi
+    difficulty: 2
+    tags: [validation]
+    prompt: "Which checks belong in tool input validation?"
+    options: ["Required fields present", "Types and enums respected", "Numbers within allowed ranges", "Semantic checks such as 'path is inside the sandbox'", "Trusting the model because it is smart"]
+    answer: [A, B, C, D]
+    explanation: "Model output is untrusted input."
+
+  - id: qA01-06
+    type: mcq
+    difficulty: 2
+    tags: [design]
+    prompt: "Why prefer one 'schedule_meeting' tool over five low-level calendar API tools?"
+    options: ["Fewer tokens in the schema only", "Task-shaped tools encode the right sequence in code, so the model takes fewer steps with fewer chances to err", "APIs forbid it", "It's required by MCP"]
+    answer: B
+    explanation: "Put deterministic logic in code, not in the model's chain of calls."
+
+  - id: qA01-07
+    type: mcq
+    difficulty: 2
+    tags: [structured]
+    prompt: "Constrained decoding guarantees output matches a JSON schema. What does it NOT guarantee?"
+    options: ["Valid syntax", "Correct field types", "Correct content (true values, business rules)", "Required fields present"]
+    answer: C
+    explanation: "Still validate values."
+
+  - id: qA01-08
+    type: mcq
+    difficulty: 1
+    tags: [mcp]
+    prompt: "What is the Model Context Protocol (MCP)?"
+    options: ["A tokeniser", "An open standard for exposing tools, resources and prompts from servers to any compatible model client", "A fine-tuning method", "A vector database"]
+    answer: B
+    explanation: "Build an integration once, use it from many clients."
+
+  - id: qA01-09
+    type: mcq
+    difficulty: 2
+    tags: [protocol]
+    prompt: "What stop_reason indicates the model wants tools run?"
+    options: ["end_turn", "tool_use", "max_tokens", "refusal"]
+    answer: B
+    explanation: "Run the tools and call the model again."
+
+  - id: qA01-10
+    type: mcq
+    difficulty: 2
+    tags: [results]
+    prompt: "A search tool can return 2 MB of text. What should it return to the model?"
+    options: ["All 2 MB", "Concise, relevant results with ids, truncated with a note that more is available", "Nothing", "A random sample"]
+    answer: B
+    explanation: "Tool output fills the context (A02)."
+
+  - id: qA01-11
+    type: free
+    difficulty: 3
+    tags: [errors]
+    prompt: "Write a good error message for a tool call {\"date\": \"03/04/2026\"} where the schema requires ISO 8601, and explain why it's good."
+    answer: "For example: 'date must be ISO 8601 (YYYY-MM-DD), e.g. 2026-04-03; got \"03/04/2026\", which is ambiguous between 3 April and 4 March.' It names the field, the required format with an example, echoes the bad value and the reason, so the model can fix the call in one retry."
+    rubric: ["Names the field and the expected format", "Gives an example / echoes the bad value", "Actionable so the model can correct it"]
+    explanation: "Error messages are prompts too."

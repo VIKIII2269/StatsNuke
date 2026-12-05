@@ -1,0 +1,102 @@
+module: "A00"
+title: What an agent is
+questions:
+  - id: qA00-01
+    type: mcq
+    difficulty: 1
+    tags: [concepts]
+    prompt: "In a tool-using agent, who actually executes a tool call?"
+    options: ["The model", "The harness (your code), after validating the model's request", "The API provider always", "The user"]
+    answer: B
+    explanation: "The model only writes a structured request."
+
+  - id: qA00-02
+    type: multi
+    difficulty: 1
+    tags: [concepts]
+    prompt: "Which are the core parts of an agent?"
+    options: ["A model that decides the next step", "Tools it can request", "A loop that runs tools and feeds results back", "An environment that gives feedback", "A fine-tuned tokeniser"]
+    answer: [A, B, C, D]
+    explanation: "Model, tools, loop, environment."
+
+  - id: qA00-03
+    type: mcq
+    difficulty: 2
+    tags: [workflows]
+    prompt: "A system classifies each support email into one of five categories and drafts a reply with a category-specific prompt. What is it?"
+    options: ["An autonomous agent", "A routing workflow", "Multi-agent debate", "Plan-and-execute"]
+    answer: B
+    explanation: "Fixed steps, decided in code: a workflow."
+
+  - id: qA00-04
+    type: mcq
+    difficulty: 2
+    tags: [workflows]
+    prompt: "Which pattern fits 'subtasks can't be known in advance; an LLM decides how to split the work and delegates'?"
+    options: ["Prompt chaining", "Orchestrator–workers", "Routing", "A single call"]
+    answer: B
+    explanation: "The orchestrator plans dynamically."
+
+  - id: qA00-05
+    type: multi
+    difficulty: 2
+    tags: [when]
+    prompt: "Which make a task a good fit for an agent rather than a fixed workflow?"
+    options: ["The number and order of steps are unpredictable", "The environment gives feedback the agent can check (tests, results)", "Errors are recoverable or caught", "Latency must be minimal and steps are fixed"]
+    answer: [A, B, C]
+    explanation: "Fixed steps and strict latency favour workflows."
+
+  - id: qA00-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, reliability]
+    prompt: "Each of 20 steps succeeds independently with probability 0.95. What is the chance the whole task succeeds? (3 d.p.)"
+    answer: 0.358
+    tolerance: 0.001
+    check: "0.95 ** 20"
+    explanation: "0.95²⁰ = 0.358: error compounding."
+
+  - id: qA00-07
+    type: mcq
+    difficulty: 1
+    tags: [design]
+    prompt: "What is the recommended starting point when building an LLM system?"
+    options: ["A multi-agent system", "The simplest approach that works (often one well-prompted call), adding autonomy only when it measurably helps", "Fine-tuning a model", "An agent with every tool available"]
+    answer: B
+    explanation: "Complexity costs latency, money and debuggability."
+
+  - id: qA00-08
+    type: mcq
+    difficulty: 2
+    tags: [loop]
+    prompt: "What does the agent use as its working memory during a task?"
+    options: ["Its weights", "The context: the conversation including tool calls and results", "A database it always has", "Nothing"]
+    answer: B
+    explanation: "Everything it knows about the task is in the context (A02)."
+
+  - id: qA00-09
+    type: mcq
+    difficulty: 2
+    tags: [autonomy]
+    prompt: "Which autonomy level fits sending money from a company account?"
+    options: ["Fully autonomous", "The model proposes; a human approves each action", "No logging needed", "Let the model decide the limit"]
+    answer: B
+    explanation: "Irreversible, high-impact actions need approval (A06)."
+
+  - id: qA00-10
+    type: mcq
+    difficulty: 2
+    tags: [failure]
+    prompt: "Why must every agent loop have a step (and cost) limit?"
+    options: ["APIs require it", "Without one, a confused agent can loop forever and run up cost", "It improves accuracy", "To use caching"]
+    answer: B
+    explanation: "Always cap steps, tokens and time."
+
+  - id: qA00-11
+    type: free
+    difficulty: 2
+    tags: [design]
+    prompt: "Describe a task you'd build as an agent and one you'd build as a workflow, and justify each."
+    answer: "Agent: fixing a failing test in an unfamiliar codebase. The steps are unpredictable (explore, hypothesise, edit, rerun) and the tests give feedback to verify progress. Workflow: turning meeting transcripts into a summary plus action items. The steps are fixed (summarise → extract → format), so code can orchestrate them predictably and cheaply."
+    rubric: ["An agent example with unpredictable steps and verifiable feedback", "A workflow example with fixed steps", "Justification refers to predictability, feedback or cost"]
+    explanation: "The key question is whether the path can be known in advance."

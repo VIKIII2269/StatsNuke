@@ -1,0 +1,101 @@
+module: "A04"
+title: Multi-agent systems
+questions:
+  - id: qA04-01
+    type: multi
+    difficulty: 1
+    tags: [why]
+    prompt: "What can multiple agents offer over one?"
+    options: ["Parallel work on independent subtasks", "Clean, focused contexts per subtask", "Specialised prompts/tools/models per role", "Lower total token cost"]
+    answer: [A, B, C]
+    explanation: "Total tokens usually go up."
+
+  - id: qA04-02
+    type: numeric
+    difficulty: 1
+    tags: [compute, latency]
+    prompt: "Six independent 4-minute subtasks with 2 minutes of coordination. Wall-clock minutes with full parallelism?"
+    answer: 6
+    tolerance: 0
+    explanation: "4 + 2 = 6 (vs 24 sequentially)."
+
+  - id: qA04-03
+    type: mcq
+    difficulty: 2
+    tags: [critical-path]
+    prompt: "With dependencies between subtasks, what bounds the fastest possible completion time?"
+    options: ["The number of agents", "The critical path: the longest chain of tasks that must run in order", "The shortest task", "The total token count"]
+    answer: B
+    explanation: "Parallelism can't beat the critical path."
+
+  - id: qA04-04
+    type: numeric
+    difficulty: 3
+    tags: [compute, critical-path]
+    prompt: "Tasks: A (3 min), B (5) and C (2) depend on nothing; D (4) needs A and B; E (1) needs D and C. Unlimited workers. Minimum total minutes?"
+    answer: 10
+    tolerance: 0
+    explanation: "Critical path B → D → E = 5 + 4 + 1 = 10."
+
+  - id: qA04-05
+    type: mcq
+    difficulty: 2
+    tags: [architecture]
+    prompt: "Which architecture has a lead agent that plans, spawns workers and synthesises results?"
+    options: ["Pipeline", "Orchestrator–workers", "Handoff", "Single agent"]
+    answer: B
+    explanation: "The most common multi-agent design."
+
+  - id: qA04-06
+    type: mcq
+    difficulty: 2
+    tags: [delegation]
+    prompt: "What's the main cause of duplicated work and gaps between workers?"
+    options: ["Slow models", "Vague delegation: unclear objectives, scope and output formats", "Too few tools", "Caching"]
+    answer: B
+    explanation: "Workers know only what the orchestrator tells them."
+
+  - id: qA04-07
+    type: mcq
+    difficulty: 2
+    tags: [failure]
+    prompt: "What is 'error amplification' in a multi-agent system?"
+    options: ["Retries multiplying", "One worker's wrong claim becomes the orchestrator's confident conclusion", "Rate limits", "Token overflow"]
+    answer: B
+    explanation: "Ask for sources and cross-check key facts."
+
+  - id: qA04-08
+    type: mcq
+    difficulty: 2
+    tags: [when]
+    prompt: "Which task suits a single agent better than many?"
+    options: ["Researching 20 companies independently", "A tightly coupled code change where each step depends on the last", "Summarising 50 separate documents", "Collecting prices from many sites"]
+    answer: B
+    explanation: "Multi-agent shines for breadth, not depth."
+
+  - id: qA04-09
+    type: numeric
+    difficulty: 2
+    tags: [compute, cost]
+    prompt: "An orchestrator uses 30k tokens; each of 5 workers uses 40k. Total tokens?"
+    answer: 230000
+    tolerance: 0
+    explanation: "30k + 5 × 40k = 230k: parallelism doesn't reduce total cost."
+
+  - id: qA04-10
+    type: multi
+    difficulty: 2
+    tags: [delegation]
+    prompt: "What should a delegation message to a worker include?"
+    options: ["The objective and why it matters", "The expected output format", "Scope, tools and stopping criteria", "The orchestrator's entire transcript"]
+    answer: [A, B, C]
+    explanation: "Give focus, not everything."
+
+  - id: qA04-11
+    type: free
+    difficulty: 3
+    tags: [design]
+    prompt: "Sketch a multi-agent design for 'compare the pricing and features of 8 project-management tools', including how you'd avoid the main failure modes."
+    answer: "An orchestrator writes a comparison schema (price tiers, key features, limits, sources) and spawns 8 workers, one per tool, each told to fill the schema with cited sources and to stop after the official pricing and docs pages. Results return as structured JSON; the orchestrator checks for missing fields, cross-checks surprising claims, and writes the comparison. Caps on workers, steps and budget prevent runaway cost; the schema prevents gaps and duplication; required sources limit error amplification."
+    rubric: ["Orchestrator with one worker per tool (parallel)", "Clear schema/output format and scope", "Mitigations: sources/cross-checks, caps on cost/depth"]
+    explanation: "Structure the delegation and the returned results."

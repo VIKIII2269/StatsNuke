@@ -1,0 +1,104 @@
+module: "A05"
+title: Evaluating agents
+questions:
+  - id: qA05-01
+    type: mcq
+    difficulty: 1
+    tags: [outcome]
+    prompt: "What is the gold standard for grading an agent's result when possible?"
+    options: ["A human reading the transcript", "An automatic check of the final state (tests pass, database correct, answer matches)", "The agent's own confidence", "Token count"]
+    answer: B
+    explanation: "Checkable outcomes make evals cheap and reliable."
+
+  - id: qA05-02
+    type: mcq
+    difficulty: 2
+    tags: [trajectory]
+    prompt: "Why also grade the trajectory?"
+    options: ["It's cheaper", "An agent can reach the right state through risky or wasteful actions that outcome checks miss", "Outcomes can't be checked", "To count tokens"]
+    answer: B
+    explanation: "Process matters for safety and cost."
+
+  - id: qA05-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, pass-hat-k]
+    prompt: "8 successes in 10 runs. Estimate pass^3 as C(8,3)/C(10,3). (3 d.p.)"
+    answer: 0.467
+    tolerance: 0.001
+    check: "math.comb(8, 3) / math.comb(10, 3)"
+    explanation: "56/120 = 0.467."
+
+  - id: qA05-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, pass-hat-k]
+    prompt: "An agent succeeds 80% of the time. Approximate pass^8 (all 8 runs succeed) = 0.8⁸? (3 d.p.)"
+    answer: 0.168
+    tolerance: 0.001
+    check: "0.8 ** 8"
+    explanation: "Peak ability ≠ consistency."
+
+  - id: qA05-05
+    type: mcq
+    difficulty: 2
+    tags: [pass-k]
+    prompt: "When is pass@k the right metric rather than pass^k?"
+    options: ["When the agent acts autonomously and every run counts", "When you can check attempts and keep a successful one", "Never", "When k = 1 only"]
+    answer: B
+    explanation: "pass^k measures reliability for autonomous use."
+
+  - id: qA05-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, variance]
+    prompt: "70% success on 50 tasks. Standard error √(p(1−p)/n), in percentage points? (1 d.p.)"
+    answer: 6.5
+    tolerance: 0.1
+    check: "100 * math.sqrt(0.7 * 0.3 / 50)"
+    explanation: "≈ 6.5 points: small differences are noise."
+
+  - id: qA05-07
+    type: multi
+    difficulty: 2
+    tags: [judge]
+    prompt: "How do you make an LLM judge more reliable?"
+    options: ["A specific rubric with separate criteria", "Reasoning before the score", "Swapping the order in pairwise comparisons", "Calibrating against human grades", "Asking for a score only, with no criteria"]
+    answer: [A, B, C, D]
+    explanation: "And watch for length and self-preference bias."
+
+  - id: qA05-08
+    type: mcq
+    difficulty: 2
+    tags: [comparison]
+    prompt: "Comparing two agent versions, which design is most sensitive?"
+    options: ["Different task sets for each", "The same tasks for both (paired), several runs each", "One run on one task", "Comparing to last year's paper"]
+    answer: B
+    explanation: "Pairing removes task-difficulty noise."
+
+  - id: qA05-09
+    type: mcq
+    difficulty: 2
+    tags: [production]
+    prompt: "Where should new eval tasks come from over time?"
+    options: ["Random internet benchmarks only", "Real failures observed in production traces and user reports", "The model itself", "Nowhere: freeze the suite"]
+    answer: B
+    explanation: "Grow the suite from what actually breaks."
+
+  - id: qA05-10
+    type: mcq
+    difficulty: 2
+    tags: [cost]
+    prompt: "Besides success rate, what should an agent eval report?"
+    options: ["Nothing else", "Cost and latency per task (and per successful task)", "Model size", "The tokeniser"]
+    answer: B
+    explanation: "A cheap agent that fails often may cost more per success."
+
+  - id: qA05-11
+    type: free
+    difficulty: 3
+    tags: [design]
+    prompt: "Design an evaluation for a customer-support agent that can issue refunds."
+    answer: "Build 50–100 realistic tickets from past cases, including edge cases and adversarial ones (manipulation attempts, refund requests above policy). Check outcomes automatically where possible (correct refund amount issued or correctly refused, ticket state), grade replies with a rubric-based LLM judge calibrated on human grades, and grade trajectories for policy violations (refunds above the limit without approval, leaking other customers' data). Run each ticket several times; report pass@1, pass^k for consistency, cost and latency; compare versions on the same tickets; feed production failures back in."
+    rubric: ["Realistic + adversarial task set", "Automatic outcome checks + rubric judge", "Trajectory/policy checks", "Multiple runs, consistency (pass^k), paired comparison, cost"]
+    explanation: "Evals are what turn agent development into engineering."

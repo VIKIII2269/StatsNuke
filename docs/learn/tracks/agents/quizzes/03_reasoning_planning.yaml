@@ -1,0 +1,104 @@
+module: "A03"
+title: Reasoning and planning
+questions:
+  - id: qA03-01
+    type: numeric
+    difficulty: 1
+    tags: [compute, compounding]
+    prompt: "A 30-step task with each step 97% reliable (independent). Probability of success? (3 d.p.)"
+    answer: 0.401
+    tolerance: 0.001
+    check: "0.97 ** 30"
+    explanation: "0.97³⁰ ≈ 0.401."
+
+  - id: qA03-02
+    type: numeric
+    difficulty: 3
+    tags: [compute, compounding]
+    prompt: "What per-step reliability gives 90% success over 50 independent steps? (4 d.p.)"
+    answer: 0.9979
+    tolerance: 0.0001
+    check: "0.9 ** (1 / 50)"
+    explanation: "p = 0.9^(1/50) ≈ 0.9979."
+
+  - id: qA03-03
+    type: mcq
+    difficulty: 1
+    tags: [react]
+    prompt: "What does ReAct alternate?"
+    options: ["Training and inference", "Thought → action → observation, one step at a time", "Two models", "Planning and sleeping"]
+    answer: B
+    explanation: "Each observation can change the next thought."
+
+  - id: qA03-04
+    type: mcq
+    difficulty: 2
+    tags: [plan]
+    prompt: "Why does plan-and-execute help on long tasks?"
+    options: ["It uses fewer tools", "A written plan keeps the agent oriented, makes progress checkable and survives context compaction", "It avoids tool calls", "It is always faster"]
+    answer: B
+    explanation: "Revise the plan when reality surprises you."
+
+  - id: qA03-05
+    type: numeric
+    difficulty: 3
+    tags: [compute, verification]
+    prompt: "A step fails 10% of the time; a checker catches 90% of failures and allows one retry. Probability the step ends in failure, q(1−r)(1+qr) + (qr)²? (3 d.p.)"
+    answer: 0.019
+    tolerance: 0.001
+    check: "0.1 * 0.1 * (1 + 0.09) + 0.09 ** 2"
+    explanation: "0.0109 + 0.0081 = 0.019: from 10% to about 2%."
+
+  - id: qA03-06
+    type: mcq
+    difficulty: 2
+    tags: [verification]
+    prompt: "What is the strongest lever on long-task reliability?"
+    options: ["A higher temperature", "Good verification: checks that catch errors so they can be fixed", "More tools", "Longer system prompts"]
+    answer: B
+    explanation: "Tests, schema checks, environment feedback."
+
+  - id: qA03-07
+    type: mcq
+    difficulty: 2
+    tags: [search]
+    prompt: "Sampling several candidate solutions and picking the best works best when…"
+    options: ["There is no way to check answers", "A reliable verifier exists (tests, reward model, majority vote)", "The task is a simple lookup", "Only one answer is possible"]
+    answer: B
+    explanation: "Inference compute converts into accuracy through the verifier."
+
+  - id: qA03-08
+    type: mcq
+    difficulty: 2
+    tags: [thinking]
+    prompt: "When is extra 'thinking' budget most likely to be wasted?"
+    options: ["Multi-step maths", "Debugging", "Simple lookups and formatting", "Planning a refactor"]
+    answer: C
+    explanation: "Measure on your own tasks."
+
+  - id: qA03-09
+    type: multi
+    difficulty: 2
+    tags: [habits]
+    prompt: "Which habits help an agent plan well?"
+    options: ["State success criteria up front", "Prefer small, verifiable steps", "Check before irreversible actions", "Declare done as soon as it 'feels' finished"]
+    answer: [A, B, C]
+    explanation: "Done means criteria met and verified."
+
+  - id: qA03-10
+    type: mcq
+    difficulty: 2
+    tags: [reflection]
+    prompt: "Self-critique / reflection works best when…"
+    options: ["There are concrete criteria to critique against (tests, a rubric)", "The critic has no information", "It's repeated 50 times", "Temperature is 0"]
+    answer: A
+    explanation: "Vague self-critique can make answers worse."
+
+  - id: qA03-11
+    type: free
+    difficulty: 3
+    tags: [compounding]
+    prompt: "Explain why long-horizon agent tasks are hard even for models that are right 95% of the time per step, and two ways to make them work."
+    answer: "Success multiplies across steps: 0.95ⁿ falls fast (36% at 20 steps, under 1% at 100). Fixes: verification that catches errors so they can be retried or corrected (tests, checks, environment feedback); decomposing into shorter verified sub-tasks; plans and checkpoints to recover; human review at key points; improving per-step reliability with better tools and context."
+    rubric: ["Compounding: p^n falls quickly", "Verification/retries convert failures into fixes", "Decomposition / checkpoints / better tools"]
+    explanation: "Reliability engineering for agents starts with this arithmetic."

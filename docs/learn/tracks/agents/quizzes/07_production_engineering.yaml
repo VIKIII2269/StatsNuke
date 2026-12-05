@@ -1,0 +1,103 @@
+module: "A07"
+title: Production engineering
+questions:
+  - id: qA07-01
+    type: numeric
+    difficulty: 1
+    tags: [compute, backoff]
+    prompt: "Backoff with base 1 s and cap 30 s, no jitter: wait before retry attempt 6 = min(30, 2⁵)?"
+    answer: 30
+    tolerance: 0
+    explanation: "2⁵ = 32 is capped at 30."
+
+  - id: qA07-02
+    type: mcq
+    difficulty: 1
+    tags: [retries]
+    prompt: "Which error should NOT be retried automatically?"
+    options: ["HTTP 429 rate limited", "HTTP 503 service unavailable", "HTTP 400 bad request", "A network timeout"]
+    answer: C
+    explanation: "Permanent errors won't fix themselves."
+
+  - id: qA07-03
+    type: mcq
+    difficulty: 2
+    tags: [jitter]
+    prompt: "Why add jitter to backoff?"
+    options: ["To be slower", "To desynchronise many clients so retries don't arrive in waves", "To skip the cap", "HTTP requires it"]
+    answer: B
+    explanation: "Synchronised retries can keep a struggling service down."
+
+  - id: qA07-04
+    type: mcq
+    difficulty: 2
+    tags: [idempotency]
+    prompt: "A payment request timed out. Why is a blind retry dangerous, and what fixes it?"
+    options: ["It isn't dangerous", "The first request may have succeeded; an idempotency key lets the server return the original result instead of paying twice", "Timeouts mean failure, so retry is safe", "Use a higher timeout"]
+    answer: B
+    explanation: "Idempotency makes side effects safe to retry."
+
+  - id: qA07-05
+    type: numeric
+    difficulty: 2
+    tags: [compute, reliability]
+    prompt: "A run makes 50 calls, each failing transiently 1% of the time with no retries. Probability the run hits at least one failure? (3 d.p.)"
+    answer: 0.395
+    tolerance: 0.001
+    check: "1 - 0.99 ** 50"
+    explanation: "1 − 0.99⁵⁰ ≈ 0.395."
+
+  - id: qA07-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, cost]
+    prompt: "12 calls of 20k input and 1k output tokens; prices 3 (input) and 15 (output) per million tokens. Cost per run?"
+    answer: 0.9
+    tolerance: 0.001
+    check: "12 * 20000 * 3 / 1e6 + 12 * 1000 * 15 / 1e6"
+    explanation: "0.72 + 0.18 = 0.90."
+
+  - id: qA07-07
+    type: mcq
+    difficulty: 2
+    tags: [observability]
+    prompt: "What does a trace of an agent run contain?"
+    options: ["Only the final answer", "Spans for every model and tool call with inputs, outputs, tokens, latency, cost, errors and retries", "The model weights", "Only errors"]
+    answer: B
+    explanation: "Traces make failures and costs explainable."
+
+  - id: qA07-08
+    type: mcq
+    difficulty: 2
+    tags: [timeouts]
+    prompt: "Why does every call need a timeout?"
+    options: ["To save tokens", "A single hung request would otherwise hang the whole agent run", "APIs require it", "To enable caching"]
+    answer: B
+    explanation: "Plus an overall deadline per run."
+
+  - id: qA07-09
+    type: mcq
+    difficulty: 2
+    tags: [cost]
+    prompt: "Which cost metric best compares two agents?"
+    options: ["Cost per API call", "Cost per successful task", "Model size", "Tokens per second"]
+    answer: B
+    explanation: "Failures cost money too."
+
+  - id: qA07-10
+    type: multi
+    difficulty: 2
+    tags: [degradation]
+    prompt: "Good graceful-degradation behaviours include…"
+    options: ["Falling back to another model when the primary is overloaded", "Telling the model a tool is down (as an error result) so it can adapt", "Returning partial results with a clear statement of what wasn't done", "Failing silently"]
+    answer: [A, B, C]
+    explanation: "Never fail silently."
+
+  - id: qA07-11
+    type: free
+    difficulty: 3
+    tags: [design]
+    prompt: "An agent occasionally sends duplicate confirmation emails after network hiccups. Diagnose and fix."
+    answer: "The send succeeded but the response was lost (timeout), so the retry logic sent again: the side effect isn't idempotent. Fix: generate an idempotency key per logical email (e.g. task id + recipient + template) and have the email service dedupe on it, or record sent emails in durable state and check before sending. Log retries in traces to confirm, and add a test that simulates a timeout after a successful send."
+    rubric: ["Diagnosis: retry after a successful-but-unacknowledged side effect", "Fix: idempotency key or durable sent-state check", "Verify via traces/tests"]
+    explanation: "Retries and side effects must be designed together."
