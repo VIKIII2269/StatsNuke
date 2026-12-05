@@ -1,0 +1,105 @@
+module: "L03"
+title: Optimisers
+questions:
+  - id: qL03-01
+    type: numeric
+    difficulty: 2
+    tags: [compute, stability]
+    prompt: "Gradient descent on f(x) = 5x². Above what learning rate does it diverge?"
+    answer: 0.2
+    tolerance: 0.0001
+    check: "2 / 10"
+    explanation: "Each step multiplies x by (1 − 10η); |1 − 10η| < 1 needs η < 0.2."
+
+  - id: qL03-02
+    type: mcq
+    difficulty: 2
+    tags: [momentum]
+    prompt: "Why does momentum help on a narrow, curved valley?"
+    options: ["It increases the learning rate", "Consistent gradient components accumulate while oscillating components cancel", "It removes noise completely", "It normalises gradients"]
+    answer: B
+    explanation: "Along the valley the gradient keeps its sign; across it the sign flips."
+
+  - id: qL03-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, adam]
+    prompt: "Adam's first step (t = 1), gradient g = 0.2, β₁ = 0.9, β₂ = 0.999, ε ≈ 0, learning rate 0.001. What is the size of the update?"
+    answer: 0.001
+    tolerance: 0.000001
+    check: "0.001 * ((0.1*0.2)/0.1) / math.sqrt((0.001*0.04)/0.001)"
+    explanation: "m̂ = 0.2, v̂ = 0.04, m̂/√v̂ = 1, so the step is η = 0.001 whatever g is."
+
+  - id: qL03-04
+    type: mcq
+    difficulty: 2
+    tags: [adam]
+    prompt: "What is the purpose of Adam's bias correction?"
+    options: ["To regularise", "m and v start at 0, so early averages are too small; dividing by (1 − βᵗ) fixes that", "To clip gradients", "To decay the learning rate"]
+    answer: B
+    explanation: "Without correction the first steps would be tiny and v badly underestimated."
+
+  - id: qL03-05
+    type: mcq
+    difficulty: 3
+    tags: [adamw]
+    prompt: "What does AdamW change compared with Adam + L2 regularisation?"
+    options: ["It removes momentum", "It applies weight decay directly to the weights (θ −= ηλθ) instead of through the gradient, so the decay isn't rescaled by 1/√v̂", "It uses a different β₂", "Nothing important"]
+    answer: B
+    explanation: "Decoupled decay regularises all weights evenly."
+
+  - id: qL03-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, schedule]
+    prompt: "Cosine schedule after warmup: peak 3e-4, minimum 3e-5, and we are exactly halfway through the decay. What is the learning rate?"
+    answer: 0.000165
+    tolerance: 0.000001
+    check: "3e-5 + 0.5 * (3e-4 - 3e-5) * (1 + math.cos(math.pi * 0.5))"
+    explanation: "cos(π/2) = 0, so η = η_min + ½(η_max − η_min) = 1.65e-4."
+
+  - id: qL03-07
+    type: mcq
+    difficulty: 1
+    tags: [schedule]
+    prompt: "Why do LLM runs start with a learning-rate warmup?"
+    options: ["To save compute", "Early updates on a random network with noisy optimiser statistics can be destructive; ramping up avoids divergence", "To shuffle the data", "It's required by Adam"]
+    answer: B
+    explanation: "Warmup stabilises the first few thousand steps."
+
+  - id: qL03-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, clipping]
+    prompt: "Gradient g = (3, 4) with clip threshold 1.0 (global norm). What is the first component after clipping?"
+    answer: 0.6
+    tolerance: 0.0001
+    check: "3 / 5"
+    explanation: "‖g‖ = 5 > 1, so g ← g/5 = (0.6, 0.8)."
+
+  - id: qL03-09
+    type: multi
+    difficulty: 2
+    tags: [memory, adam]
+    prompt: "Which extra per-parameter state does AdamW keep?"
+    options: ["First moment m", "Second moment v", "The previous parameter value", "A per-parameter learning rate schedule"]
+    answer: [A, B]
+    explanation: "Two extra numbers per parameter, usually in fp32."
+
+  - id: qL03-10
+    type: mcq
+    difficulty: 2
+    tags: [sgd]
+    prompt: "Quadrupling the batch size changes the noise (standard deviation) of the mini-batch gradient by about what factor?"
+    options: ["×4", "×2", "×½", "×¼"]
+    answer: C
+    explanation: "Standard error scales as 1/√batch."
+
+  - id: qL03-11
+    type: free
+    difficulty: 3
+    tags: [adam]
+    prompt: "Explain why Adam makes every parameter move by roughly the learning rate per step, and why that suits transformers."
+    answer: "m̂/√v̂ is the average gradient divided by its typical magnitude, a unitless ratio around ±1 (smaller when gradients are noisy). So the step size is about η regardless of the raw gradient scale. Transformers mix parameters with very different gradient scales (embeddings for rare tokens, layer norms, attention and MLP matrices), so a per-parameter normalisation avoids one global learning rate being too big for some and too small for others."
+    rubric: ["m̂/√v̂ is scale-free ≈ ±1", "So steps are ≈ η per parameter", "Transformer layers have very different gradient scales"]
+    explanation: "This scale invariance is the core of Adam's robustness."

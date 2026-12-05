@@ -1,0 +1,102 @@
+module: "L01"
+title: Vectors and matrices
+questions:
+  - id: qL01-01
+    type: numeric
+    difficulty: 1
+    tags: [compute, dot]
+    prompt: "a = (3, 1, 2), b = (1, 4, −1). What is a·b?"
+    answer: 5
+    tolerance: 0
+    explanation: "3·1 + 1·4 + 2·(−1) = 3 + 4 − 2 = 5."
+
+  - id: qL01-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, cosine]
+    prompt: "a = (3, 1), b = (1, 2). What is the cosine similarity? (3 d.p.)"
+    answer: 0.707
+    tolerance: 0.001
+    check: "5 / math.sqrt(10 * 5)"
+    explanation: "a·b = 5, ‖a‖ = √10, ‖b‖ = √5, cos θ = 5/√50 = 0.707 (45°)."
+
+  - id: qL01-03
+    type: mcq
+    difficulty: 1
+    tags: [geometry]
+    prompt: "Two non-zero vectors have dot product 0. They are…"
+    options: ["Identical", "Orthogonal (at right angles)", "Opposite", "Both unit length"]
+    answer: B
+    explanation: "cos 90° = 0."
+
+  - id: qL01-04
+    type: mcq
+    difficulty: 2
+    tags: [shapes]
+    prompt: "X has shape (8, 128, 512) and W has shape (512, 2048). What is the shape of X @ W?"
+    options: ["(8, 128, 2048)", "(8, 512, 2048)", "(128, 2048)", "Error: shapes don't match"]
+    answer: A
+    explanation: "The last dim of X (512) matches the first of W and disappears; leading dims are batch dims."
+
+  - id: qL01-05
+    type: numeric
+    difficulty: 2
+    tags: [compute, flops]
+    prompt: "How many FLOPs does a (64 × 256) @ (256 × 128) matmul take (2mnp)?"
+    answer: 4194304
+    tolerance: 0
+    explanation: "2 · 64 · 256 · 128 = 4,194,304."
+
+  - id: qL01-06
+    type: mcq
+    difficulty: 2
+    tags: [meaning]
+    prompt: "In y = Wx, what does each output yᵢ measure?"
+    options: ["The length of x", "The dot product of row i of W with x: how much x points along that row's direction", "Column i of W", "The determinant"]
+    answer: B
+    explanation: "Each row is a detector; a linear layer is a bank of dot products."
+
+  - id: qL01-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, determinant]
+    prompt: "The matrix [[2, 1], [0, 3]] maps the unit square to a parallelogram. What is its area?"
+    answer: 6
+    tolerance: 0
+    explanation: "|det| = 2·3 − 1·0 = 6."
+
+  - id: qL01-08
+    type: mcq
+    difficulty: 3
+    tags: [high-dimensions]
+    prompt: "Two random 4,096-dimensional vectors with independent unit-variance entries. Their cosine similarity is typically about…"
+    options: ["±0.5", "±1/√4096 ≈ ±0.016, nearly orthogonal", "Exactly 0", "±1"]
+    answer: B
+    explanation: "Dot product sd √d, lengths ≈ √d each, so cos ≈ ±1/√d."
+
+  - id: qL01-09
+    type: multi
+    difficulty: 2
+    tags: [algebra]
+    prompt: "Which are true for matrices A, B, C of compatible shapes?"
+    options: ["(AB)C = A(BC)", "AB = BA always", "(AB)ᵀ = BᵀAᵀ", "Q Kᵀ for Q, K of shape (T, d) has shape (T, T)"]
+    answer: [A, C, D]
+    explanation: "Matrix multiplication is associative but not commutative."
+
+  - id: qL01-10
+    type: numeric
+    difficulty: 2
+    tags: [low-rank]
+    prompt: "W is 4096 × 4096. Writing W = BA with rank r = 8 needs how many numbers?"
+    answer: 65536
+    tolerance: 0
+    explanation: "r(m + n) = 8 · 8192 = 65,536, versus 16.8 million for the full matrix."
+
+  - id: qL01-11
+    type: free
+    difficulty: 2
+    tags: [meaning]
+    prompt: "Why does a model with N parameters need about 2N FLOPs per token in a forward pass?"
+    answer: "Nearly all parameters are weights in matrix–vector products. Processing one token uses each weight in exactly one multiply and one add, so the count is about 2 per parameter."
+    rubric: ["Weights appear in matrix-vector products", "Each weight: one multiply + one add per token", "Ignores smaller terms such as attention over the context"]
+    explanation: "This rule of thumb underlies every inference-cost estimate (L12, L13)."

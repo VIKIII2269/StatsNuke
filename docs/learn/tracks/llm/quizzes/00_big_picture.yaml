@@ -1,0 +1,103 @@
+module: "L00"
+title: The big picture
+questions:
+  - id: qL00-01
+    type: mcq
+    difficulty: 1
+    tags: [concepts]
+    prompt: "What does an LLM output at each generation step?"
+    options: ["The next word, chosen deterministically", "A probability distribution over every token in its vocabulary", "A sentence", "An embedding of the answer"]
+    answer: B
+    explanation: "Logits for all V tokens, turned into probabilities by softmax; a sampler then picks one."
+
+  - id: qL00-02
+    type: mcq
+    difficulty: 1
+    tags: [concepts, tokens]
+    prompt: "What is a token?"
+    options: ["Always one word", "Always one character", "A chunk of text from a fixed vocabulary: a word, part of a word, a space or a symbol", "A parameter"]
+    answer: C
+    explanation: "Tokenisers (L07) split text into frequent chunks; common words are one token, rare words several."
+
+  - id: qL00-03
+    type: multi
+    difficulty: 2
+    tags: [pipeline]
+    prompt: "Which stages happen, in order, inside one forward pass? Select every stage that is part of the forward pass."
+    options: ["Embedding lookup", "Transformer blocks (attention + MLP)", "Unembedding to logits", "Gradient descent", "Softmax over the vocabulary"]
+    answer: [A, B, C, E]
+    explanation: "Gradient descent happens only during training, after the loss is computed."
+
+  - id: qL00-04
+    type: numeric
+    difficulty: 1
+    tags: [compute, loss]
+    prompt: "The model assigns probability 0.25 to the token that actually came next. What is the cross-entropy loss at that position, in nats? (3 d.p.)"
+    answer: 1.386
+    tolerance: 0.002
+    check: "-math.log(0.25)"
+    explanation: "Loss = −ln p = −ln 0.25 = 1.386."
+
+  - id: qL00-05
+    type: mcq
+    difficulty: 2
+    tags: [inference]
+    prompt: "Why is decoding (generating) slower per token than prefill (reading the prompt)?"
+    options: ["The model is bigger during decoding", "Decoding produces one token per step, each needing a pass that re-reads all weights; prefill processes all prompt tokens in parallel", "Prefill skips attention", "Sampling is expensive"]
+    answer: B
+    explanation: "Decode is memory-bandwidth bound: little arithmetic per weight read. Prefill does lots of arithmetic per weight read."
+
+  - id: qL00-06
+    type: mcq
+    difficulty: 1
+    tags: [training]
+    prompt: "Which training phase uses by far the most compute?"
+    options: ["Pre-training on huge text corpora", "Supervised fine-tuning", "Preference training", "Tokeniser training"]
+    answer: A
+    explanation: "Pre-training sees trillions of tokens; later phases are far smaller but shape behaviour."
+
+  - id: qL00-07
+    type: mcq
+    difficulty: 2
+    tags: [concepts]
+    prompt: "Why can next-token prediction teach a model facts and reasoning?"
+    options: ["It can't; those are added by hand", "Predicting text well requires them, so minimising the loss over varied text rewards learning them", "Because of the tokeniser", "Because of the softmax"]
+    answer: B
+    explanation: "To predict the end of 'the capital of France is' you need the fact; to predict the next proof step you need the logic."
+
+  - id: qL00-08
+    type: mcq
+    difficulty: 1
+    tags: [limits]
+    prompt: "A user says 'as I told you yesterday…' in a new conversation. What does the model know about yesterday?"
+    options: ["Everything; it remembers users", "Nothing, unless it's in the current prompt (context window) or retrieved into it", "Only the last message", "It depends on temperature"]
+    answer: B
+    explanation: "Models are stateless between calls; memory is something the application builds (Agents A02)."
+
+  - id: qL00-09
+    type: numeric
+    difficulty: 2
+    tags: [compute, perplexity]
+    prompt: "A model that is uniform over a 50,000-token vocabulary has what loss in nats per token? (2 d.p.)"
+    answer: 10.82
+    tolerance: 0.01
+    check: "math.log(50000)"
+    explanation: "−ln(1/50,000) = ln 50,000 = 10.82; its perplexity is 50,000."
+
+  - id: qL00-10
+    type: mcq
+    difficulty: 2
+    tags: [inference]
+    prompt: "What does the KV cache save during generation?"
+    options: ["The weights", "Earlier positions' attention keys and values, so each new token only computes its own position", "The logits", "The prompt text"]
+    answer: B
+    explanation: "Without it, every step would recompute the whole prefix (L13)."
+
+  - id: qL00-11
+    type: free
+    difficulty: 2
+    tags: [concepts]
+    prompt: "In your own words, describe how a chat model turns a question into an answer, from text in to text out."
+    answer: "The text is tokenised into ids, embedded as vectors with position information, passed through a stack of transformer blocks (attention mixes information across positions, MLPs process each position), and the last position's vector is projected to logits over the vocabulary. Softmax gives next-token probabilities, a sampler picks one token, it is appended, and the loop repeats (using a KV cache) until a stop token."
+    rubric: ["Tokenise → embed → transformer blocks → logits → softmax", "Sample one token and append it: an autoregressive loop", "Mentions stopping condition or caching"]
+    explanation: "This loop is the backbone of everything else in the track."

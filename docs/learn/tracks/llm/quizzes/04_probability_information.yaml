@@ -1,0 +1,115 @@
+module: "L04"
+title: Probability and information
+questions:
+  - id: qL04-01
+    type: numeric
+    difficulty: 1
+    tags: [compute, softmax]
+    prompt: "Logits (2, 1, 0). What is the softmax probability of the first token? (3 d.p.)"
+    answer: 0.665
+    tolerance: 0.001
+    check: "math.exp(2) / (math.exp(2) + math.exp(1) + 1)"
+    explanation: "e²/(e² + e + 1) = 7.389/11.107 = 0.665."
+
+  - id: qL04-02
+    type: mcq
+    difficulty: 1
+    tags: [softmax]
+    prompt: "You add 100 to every logit. What happens to the probabilities?"
+    options: ["They all increase", "Nothing: softmax depends only on differences", "They become uniform", "They overflow and become NaN in theory"]
+    answer: B
+    explanation: "e^(z+c) = e^c e^z; e^c cancels. Real code subtracts the max for exactly this reason."
+
+  - id: qL04-03
+    type: numeric
+    difficulty: 2
+    tags: [compute, softmax]
+    prompt: "Token A's logit is 2.3 higher than token B's. Roughly how many times more likely is A? (1 d.p.)"
+    answer: 10.0
+    tolerance: 0.1
+    check: "math.exp(2.3)"
+    explanation: "Probability ratio = e^Δ = e^2.3 ≈ 9.97."
+
+  - id: qL04-04
+    type: mcq
+    difficulty: 1
+    tags: [temperature]
+    prompt: "What does lowering the temperature toward 0 do?"
+    options: ["Flattens the distribution", "Concentrates mass on the top token (greedy)", "Removes the top token", "Nothing"]
+    answer: B
+    explanation: "Dividing logits by small T magnifies gaps."
+
+  - id: qL04-05
+    type: numeric
+    difficulty: 2
+    tags: [compute, entropy]
+    prompt: "What is the entropy, in bits, of a uniform distribution over 8 outcomes?"
+    answer: 3
+    tolerance: 0
+    explanation: "log₂ 8 = 3 bits."
+
+  - id: qL04-06
+    type: numeric
+    difficulty: 2
+    tags: [compute, cross-entropy]
+    prompt: "The right token gets probability 0.05. What is the loss in bits? (2 d.p.)"
+    answer: 4.32
+    tolerance: 0.01
+    check: "-math.log2(0.05)"
+    explanation: "−log₂ 0.05 = 4.32 bits (= 3.00 nats)."
+
+  - id: qL04-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, perplexity]
+    prompt: "A model's mean loss is 2.0 nats per token. What is its perplexity? (2 d.p.)"
+    answer: 7.39
+    tolerance: 0.01
+    check: "math.exp(2.0)"
+    explanation: "PPL = e^2 = 7.39: like choosing among ~7 equally likely tokens."
+
+  - id: qL04-08
+    type: mcq
+    difficulty: 3
+    tags: [gradient]
+    prompt: "For loss −log softmax(z)_y, what is ∂loss/∂zᵢ?"
+    options: ["pᵢ", "pᵢ − 1[i = y]", "−1/p_y", "zᵢ − z_y"]
+    answer: B
+    explanation: "Push the true logit up by 1 − p_y, every other logit down by its probability."
+
+  - id: qL04-09
+    type: multi
+    difficulty: 2
+    tags: [kl]
+    prompt: "Which statements about KL(q‖p) are true?"
+    options: ["It is ≥ 0", "It is 0 only when p = q", "KL(q‖p) = KL(p‖q) always", "Cross-entropy H(q, p) = H(q) + KL(q‖p)"]
+    answer: [A, B, D]
+    explanation: "KL is not symmetric."
+
+  - id: qL04-10
+    type: numeric
+    difficulty: 3
+    tags: [compute, kl]
+    prompt: "q = (0.5, 0.5), p = (0.9, 0.1). What is KL(q‖p) in nats? (3 d.p.)"
+    answer: 0.511
+    tolerance: 0.001
+    check: "0.5*math.log(0.5/0.9) + 0.5*math.log(0.5/0.1)"
+    explanation: "0.5 ln(0.5/0.9) + 0.5 ln(5) = −0.294 + 0.805 = 0.511."
+
+  - id: qL04-11
+    type: mcq
+    difficulty: 2
+    tags: [perplexity]
+    prompt: "Why can't you compare perplexities of two models with different tokenisers directly?"
+    options: ["You can", "Perplexity is per token; a tokeniser with bigger tokens makes fewer, harder predictions, so per-token numbers aren't comparable (use bits per byte)", "Perplexity ignores the vocabulary", "Different tokenisers use different logs"]
+    answer: B
+    explanation: "Normalise by bytes or characters of text instead."
+
+  - id: qL04-12
+    type: free
+    difficulty: 2
+    tags: [stability]
+    prompt: "Why do implementations compute log-softmax as z_y − logsumexp(z), with the max subtracted, rather than log(softmax(z))?"
+    answer: "Exponentials of large logits overflow and tiny probabilities underflow to 0, making log(0) = −∞. Subtracting the max keeps exponents ≤ 0 (no overflow), and working in log space avoids taking the log of an underflowed probability, so the result stays finite and accurate."
+    rubric: ["Overflow of exp for large logits", "Underflow → log(0)", "Max-subtraction and log-space fix both"]
+    explanation: "Every serious framework fuses softmax and cross-entropy for this reason."

@@ -138,7 +138,10 @@ def test_inline_figure_markers_are_well_formed() -> None:
     for md in LESSONS:
         for line in md.read_text().splitlines():
             if "<!-- viz" in line:
-                assert re.fullmatch(r"<!-- viz [A-Z]?\d\d(/\d+)? -->", line.strip()), (md.name, line)
+                assert re.fullmatch(r"<!-- viz [A-Z]?\d\d(/\d+)? -->", line.strip()), (
+                    md.name,
+                    line,
+                )
 
 
 TRACK_EXERCISES = sorted(

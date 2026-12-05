@@ -52,6 +52,7 @@ def _use_solutions(namespace: dict[str, Any]) -> None:
     if spec is None or spec.loader is None:
         raise FileNotFoundError(path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look their module up while being created
     spec.loader.exec_module(module)
     for name, value in vars(module).items():
         if not name.startswith("_") and name in namespace and not isinstance(value, ModuleType):
