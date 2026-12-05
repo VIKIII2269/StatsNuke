@@ -65,7 +65,7 @@ class Value:
         return self * -1
 
     def __sub__(self, other: Value | float) -> Value:
-        return self + (-other if isinstance(other, Value) else -other)
+        return self + (-other)
 
     def __truediv__(self, other: Value | float) -> Value:
         other = other if isinstance(other, Value) else Value(other)
@@ -133,7 +133,7 @@ def _() -> None:
 
 @task("train a neuron")
 def _() -> None:
-    w, b, loss = train_neuron()
+    w, _b, loss = train_neuron()
     assert loss < 0.01, f"loss {loss:.4f} should fall below 0.01"
     assert 0.6 < w < 1.5, w
 
