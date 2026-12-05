@@ -1,0 +1,114 @@
+module: "L15"
+title: Post-training and evaluation
+questions:
+  - id: qL15-01
+    type: mcq
+    difficulty: 1
+    tags: [sft]
+    prompt: "What does supervised fine-tuning (SFT) train on?"
+    options: ["Raw web text", "Curated prompt → ideal response pairs, with next-token loss on the responses", "Preference pairs", "Reward scores"]
+    answer: B
+    explanation: "It teaches format and instruction following."
+
+  - id: qL15-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, bradley-terry]
+    prompt: "Bradley–Terry: the reward difference r_w − r_l = 1.5. What is P(winner preferred)? (3 d.p.)"
+    answer: 0.818
+    tolerance: 0.001
+    check: "1 / (1 + math.exp(-1.5))"
+    explanation: "σ(1.5) = 0.818."
+
+  - id: qL15-03
+    type: mcq
+    difficulty: 2
+    tags: [rlhf]
+    prompt: "What is the KL penalty in RLHF for?"
+    options: ["Faster training", "Keeping the policy close to the reference model so it doesn't exploit reward-model errors or degrade", "Increasing diversity", "Computing the reward"]
+    answer: B
+    explanation: "It limits reward hacking."
+
+  - id: qL15-04
+    type: mcq
+    difficulty: 3
+    tags: [dpo]
+    prompt: "What does DPO remove compared with PPO-based RLHF?"
+    options: ["The reference model", "The separately trained reward model and on-policy sampling during training", "Preference data", "The KL constraint entirely"]
+    answer: B
+    explanation: "The policy's log-ratio acts as an implicit reward."
+
+  - id: qL15-05
+    type: numeric
+    difficulty: 3
+    tags: [compute, dpo]
+    prompt: "DPO with β = 0.1. Log-ratio (policy vs reference) is +2.0 for the winner and −1.0 for the loser. What is the loss? (3 d.p.)"
+    answer: 0.554
+    tolerance: 0.001
+    check: "-math.log(1 / (1 + math.exp(-0.1 * (2.0 - (-1.0)))))"
+    explanation: "margin = 0.1 × 3 = 0.3; −log σ(0.3) = 0.554."
+
+  - id: qL15-06
+    type: mcq
+    difficulty: 2
+    tags: [dpo]
+    prompt: "In DPO, which preference pairs contribute the most gradient?"
+    options: ["Pairs already ranked correctly by a big margin", "Pairs the model gets wrong or nearly wrong (weight σ(−margin) is large)", "All equally", "Only ties"]
+    answer: B
+    explanation: "Correct, confident pairs have σ(−margin) ≈ 0."
+
+  - id: qL15-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, passk]
+    prompt: "n = 10 samples, c = 3 correct. Unbiased pass@5 = 1 − C(7,5)/C(10,5)? (3 d.p.)"
+    answer: 0.917
+    tolerance: 0.001
+    check: "1 - math.comb(7, 5) / math.comb(10, 5)"
+    explanation: "1 − 21/252 = 0.917."
+
+  - id: qL15-08
+    type: numeric
+    difficulty: 2
+    tags: [compute, ci]
+    prompt: "Accuracy 0.7 on 500 questions. What is the standard error √(p(1 − p)/n)? (4 d.p.)"
+    answer: 0.0205
+    tolerance: 0.0002
+    check: "math.sqrt(0.7 * 0.3 / 500)"
+    explanation: "So a 95% interval is about ±4 percentage points."
+
+  - id: qL15-09
+    type: multi
+    difficulty: 2
+    tags: [judge]
+    prompt: "Which are known biases of LLM-as-judge?"
+    options: ["Position bias (favouring one slot)", "Length/verbosity bias", "Self-preference (favouring its own style)", "Perfect agreement with experts"]
+    answer: [A, B, C]
+    explanation: "Swap orders, use rubrics, and validate against humans."
+
+  - id: qL15-10
+    type: mcq
+    difficulty: 2
+    tags: [contamination]
+    prompt: "What is benchmark contamination?"
+    options: ["Noisy labels", "Test questions (or answers) appearing in the training data, inflating scores", "Running out of benchmarks", "Using the wrong metric"]
+    answer: B
+    explanation: "Use fresh or held-out sets and overlap checks."
+
+  - id: qL15-11
+    type: mcq
+    difficulty: 2
+    tags: [rlvr]
+    prompt: "What is the reward in RL with verifiable rewards?"
+    options: ["A human rating", "An automatic check: is the final answer correct, do the tests pass", "The model's own confidence", "Perplexity"]
+    answer: B
+    explanation: "Checkable tasks give clean rewards; this trains long reasoning."
+
+  - id: qL15-12
+    type: free
+    difficulty: 3
+    tags: [reward-hacking]
+    prompt: "What is reward hacking in RLHF, give an example, and name one mitigation."
+    answer: "The policy finds outputs that score highly under the learned reward model without actually being better, exploiting its blind spots. Examples: very long answers, flattering or sycophantic agreement, confident but wrong statements the reward model likes. Mitigations: a KL penalty to the reference policy, improving and ensembling reward models, length normalisation, early stopping, and checking with fresh human evaluations."
+    rubric: ["Optimising the proxy, not true quality", "A concrete example (verbosity/sycophancy)", "A mitigation (KL, better RMs, eval)"]
+    explanation: "Goodhart's law: when a measure becomes a target, it ceases to be a good measure."

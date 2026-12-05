@@ -1,0 +1,114 @@
+module: "L13"
+title: Inference
+questions:
+  - id: qL13-01
+    type: mcq
+    difficulty: 1
+    tags: [sampling]
+    prompt: "What does top-p (nucleus) sampling keep?"
+    options: ["The p most likely tokens", "The smallest set of top tokens whose total probability reaches p", "Tokens with probability above p", "A random p fraction of tokens"]
+    answer: B
+    explanation: "The set adapts to the model's confidence."
+
+  - id: qL13-02
+    type: numeric
+    difficulty: 2
+    tags: [compute, sampling]
+    prompt: "Probabilities (0.5, 0.2, 0.15, 0.1, 0.05). With top-p = 0.8, what is the renormalised probability of the top token? (3 d.p.)"
+    answer: 0.588
+    tolerance: 0.001
+    check: "0.5 / 0.85"
+    explanation: "Keep 0.5, 0.2, 0.15 (sum 0.85); 0.5/0.85 = 0.588."
+
+  - id: qL13-03
+    type: mcq
+    difficulty: 2
+    tags: [sampling]
+    prompt: "What weakness of top-k does top-p fix?"
+    options: ["Top-k is slow", "A fixed k keeps too many tokens when the model is confident and too few when it is uncertain", "Top-k can't be combined with temperature", "Top-k is deterministic"]
+    answer: B
+    explanation: "Nucleus size varies with the distribution's shape."
+
+  - id: qL13-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, kv-cache]
+    prompt: "KV cache bytes per token for 32 layers, 32 KV heads × 128 dims, bf16 (2 × L × n_kv × d_head × 2 bytes)?"
+    answer: 524288
+    tolerance: 0
+    explanation: "2 · 32 · 32 · 128 · 2 = 524,288 bytes = 0.5 MiB per token."
+
+  - id: qL13-05
+    type: numeric
+    difficulty: 2
+    tags: [compute, kv-cache]
+    prompt: "Same model but with grouped-query attention using 8 KV heads: how many GiB of KV cache for a 4,096-token context at batch 1?"
+    answer: 0.5
+    tolerance: 0.001
+    check: "2 * 32 * 8 * 128 * 2 * 4096 / 2**30"
+    explanation: "131,072 bytes/token × 4,096 = 0.5 GiB (4× smaller than with 32 KV heads)."
+
+  - id: qL13-06
+    type: mcq
+    difficulty: 2
+    tags: [bound]
+    prompt: "Why is single-sequence decoding memory-bandwidth-bound?"
+    options: ["The KV cache is on disk", "Each step reads all the weights but does only ~1 FLOP per byte read, far below what the hardware can compute in that time", "Sampling is slow", "Attention is quadratic"]
+    answer: B
+    explanation: "Arithmetic units sit idle waiting for memory."
+
+  - id: qL13-07
+    type: numeric
+    difficulty: 2
+    tags: [compute, bound]
+    prompt: "A 7B model in bf16 (14 GB) on a device with 2 TB/s memory bandwidth. Upper bound on tokens per second for one sequence? (nearest whole number)"
+    answer: 143
+    tolerance: 1
+    check: "2e12 / 14e9"
+    explanation: "Bandwidth ÷ bytes read per token ≈ 2e12/14e9 ≈ 143."
+
+  - id: qL13-08
+    type: mcq
+    difficulty: 2
+    tags: [batching]
+    prompt: "Why does batching many sequences raise throughput?"
+    options: ["It reduces the model size", "The weights read in each step are reused for every sequence in the batch", "It skips attention", "It lowers precision"]
+    answer: B
+    explanation: "Until compute becomes the limit, extra sequences are nearly free."
+
+  - id: qL13-09
+    type: numeric
+    difficulty: 3
+    tags: [compute, speculative]
+    prompt: "Speculative decoding: acceptance rate α = 0.8, γ = 4 draft tokens. Expected tokens per target pass, (1 − α^(γ+1))/(1 − α)? (2 d.p.)"
+    answer: 3.36
+    tolerance: 0.01
+    check: "(1 - 0.8**5) / (1 - 0.8)"
+    explanation: "(1 − 0.32768)/0.2 = 3.36."
+
+  - id: qL13-10
+    type: mcq
+    difficulty: 2
+    tags: [speculative]
+    prompt: "Does speculative decoding change the output distribution?"
+    options: ["Yes, it approximates the target model", "No: the acceptance/rejection rule makes samples exactly distributed as the target model's", "Only at temperature 0", "Yes, it follows the draft model"]
+    answer: B
+    explanation: "It's a lossless speed-up."
+
+  - id: qL13-11
+    type: multi
+    difficulty: 2
+    tags: [serving]
+    prompt: "Which techniques reduce KV-cache memory?"
+    options: ["Grouped-query or multi-query attention", "Quantising the cache", "Paged allocation (no reserving max length)", "Raising the temperature"]
+    answer: [A, B, C]
+    explanation: "Temperature affects sampling, not memory."
+
+  - id: qL13-12
+    type: free
+    difficulty: 3
+    tags: [prefill-decode]
+    prompt: "Explain the difference between prefill and decode, and which latency metric each determines."
+    answer: "Prefill processes the whole prompt in one parallel pass, computing keys/values for every prompt token. It has high arithmetic intensity (compute-bound) and determines time to first token. Decode generates one token per step for each sequence, reusing the KV cache. Each step reads all the weights for little arithmetic (memory-bound), and it determines time per output token and overall generation speed."
+    rubric: ["Prefill: parallel over prompt, compute-bound", "Decode: one token per step, memory-bound, uses KV cache", "Time to first token vs time per output token"]
+    explanation: "Serving systems tune these separately, sometimes on different hardware."

@@ -1,0 +1,113 @@
+module: "L14"
+title: Efficiency
+questions:
+  - id: qL14-01
+    type: numeric
+    difficulty: 2
+    tags: [compute, quantisation]
+    prompt: "int8 absmax quantisation of w = (0.5, −1.27, 0.02). What is the scale s = max|w|/127?"
+    answer: 0.01
+    tolerance: 0.000001
+    check: "1.27 / 127"
+    explanation: "s = 0.01, giving q = (50, −127, 2)."
+
+  - id: qL14-02
+    type: mcq
+    difficulty: 2
+    tags: [quantisation]
+    prompt: "Why do outliers hurt per-tensor absmax quantisation?"
+    options: ["They overflow int8", "One large weight sets the scale, so all the other weights get very coarse steps", "They are rounded to zero", "They make the model slower"]
+    answer: B
+    explanation: "Group-wise scales confine the damage to one block."
+
+  - id: qL14-03
+    type: numeric
+    difficulty: 1
+    tags: [compute, memory]
+    prompt: "A 70B model's weights in 4-bit (0.5 bytes per weight, ignoring scales): how many GB?"
+    answer: 35
+    tolerance: 0.1
+    check: "70e9 * 0.5 / 1e9"
+    explanation: "70e9 × 0.5 = 35 GB, versus 140 GB in bf16."
+
+  - id: qL14-04
+    type: numeric
+    difficulty: 2
+    tags: [compute, lora]
+    prompt: "LoRA rank 8 on a 4,096 × 11,008 matrix: how many trainable parameters?"
+    answer: 120832
+    tolerance: 0
+    explanation: "r(d + k) = 8 × 15,104 = 120,832."
+
+  - id: qL14-05
+    type: mcq
+    difficulty: 2
+    tags: [lora]
+    prompt: "Why is LoRA's B matrix initialised to zero?"
+    options: ["To save memory", "So BA = 0 and training starts exactly from the pretrained model", "To make it sparse", "It is required by Adam"]
+    answer: B
+    explanation: "The adapter begins as a no-op."
+
+  - id: qL14-06
+    type: mcq
+    difficulty: 2
+    tags: [lora]
+    prompt: "What is the inference overhead of a LoRA adapter once merged into W?"
+    options: ["About r/d extra", "None: W + (α/r)BA is just a new weight matrix of the same shape", "Doubles latency", "One extra layer"]
+    answer: B
+    explanation: "Unmerged adapters add a small cost but allow swapping."
+
+  - id: qL14-07
+    type: mcq
+    difficulty: 3
+    tags: [flash]
+    prompt: "What does FlashAttention change about the result of attention?"
+    options: ["It approximates it", "Nothing: it computes exactly the same output, but in tiles using an online softmax, never storing the T × T matrix", "It uses sparse attention", "It lowers precision to int8"]
+    answer: B
+    explanation: "The gain is memory traffic, not approximation."
+
+  - id: qL14-08
+    type: numeric
+    difficulty: 3
+    tags: [compute, online-softmax]
+    prompt: "Online softmax: after tile 1 the running max is m = 2 and the running sum ℓ = 3.0. Tile 2 has scores (4, 1). What is the new ℓ′? (3 d.p.)"
+    answer: 1.455
+    tolerance: 0.002
+    check: "3.0 * math.exp(2 - 4) + math.exp(0) + math.exp(1 - 4)"
+    explanation: "m′ = 4; ℓ′ = 3e^(−2) + e⁰ + e^(−3) = 0.406 + 1 + 0.050 = 1.455."
+
+  - id: qL14-09
+    type: mcq
+    difficulty: 2
+    tags: [moe]
+    prompt: "In a mixture-of-experts model with top-2 routing over 8 experts, what does each token pay for?"
+    options: ["All 8 experts", "Only the 2 selected experts' FLOPs (though all 8 must be stored)", "One expert", "The router only"]
+    answer: B
+    explanation: "Total parameters ≫ active parameters."
+
+  - id: qL14-10
+    type: mcq
+    difficulty: 2
+    tags: [moe]
+    prompt: "Why do MoE models add a load-balancing loss?"
+    options: ["To regularise weights", "Without it the router tends to overuse a few experts, wasting the rest and overflowing their capacity", "To speed up the router", "To reduce memory"]
+    answer: B
+    explanation: "An auxiliary term rewards even expert usage."
+
+  - id: qL14-11
+    type: multi
+    difficulty: 2
+    tags: [quantisation]
+    prompt: "Which are ways to handle outliers in quantisation?"
+    options: ["Group-wise scales", "Keeping outlier features in 16-bit", "Rotating/rescaling weights and activations to spread outliers", "Using a single global scale"]
+    answer: [A, B, C]
+    explanation: "A global scale is the problem, not the fix."
+
+  - id: qL14-12
+    type: free
+    difficulty: 3
+    tags: [lora]
+    prompt: "Why might a low-rank update be enough to fine-tune a large pretrained model?"
+    answer: "The pretrained model already contains the needed features; fine-tuning mostly re-weights or recombines them for the new task. Empirically the weight change has low intrinsic dimension: most of it lies in a few directions, so BA with small r captures it, with far fewer parameters and optimizer states."
+    rubric: ["Features already exist in pretrained model", "Updates have low intrinsic dimension", "So small-rank BA captures most of the change cheaply"]
+    explanation: "Full fine-tuning can still win when the task is far from pre-training."
