@@ -234,3 +234,57 @@ Confidence that no prior work does it: **medium**.
   - Chang et al. 2024 W4415797451: 157 citers scanned by title. The temporal or forgetting hits were Point-in-Time TVS, Facts Fade Fast, Exploring Forgetting in Pre-Training, Time Course MechInterp and DYNAMICQA. None is a kill.
   - Dated Data W4393027756: 156 citers scanned. Hits were Detecting Outdated Knowledge, Time-Incremental CPT, CHEW, TiC-LM and HindsightBench. None is a kill.
 - **Full or near-full texts read:** Kairos 2605.22769, Hubble 2510.19811, Palimpsest 2510.19796 and Dated Data 2403.12958 (all grep-read).
+
+---
+
+## Completion pass (after the rate-limit interruption, 2026-12-06)
+
+### S1: extra checks requested by the coordinator
+
+- **Does Abbott et al. cover macro or insurance?** No. I read the full `paper/main.qmd` and grepped `paper/si.qmd` (120 KB) for econom, GDP, ALFRED, vintage, insurance, actuar, reserv, claims and macro. The only hits were:
+  - a generic sentence in the Discussion: "a case study for adding domain knowledge to foundation models in other fields where a well-tested generative model of the data exists";
+  - one citation each to ForecastPFN and Müller 2022.
+
+  The scope is strictly infectious-disease counts. Its stated future work is proportions, other TSFMs, Mantis, emulating epinowcast, and training on the not-yet-reported remainder.
+- **IFoA tabpfn-reserving `results/prior-art/FINDINGS.md`, scanned in full by section headers and grep:**
+  - It lists **"Fine-tuning on actuarial triangles"** under §5b "Out of scope". It also rejects "Sampling-based tail stress tests (synthetic triangles)" and "Adopting Drift-Resilient TabPFN".
+  - Its search (about 30 arXiv/Crossref/OpenAlex queries) found **no evaluation of a foundation model on loss triangles** apart from its own zero-shot one.
+  - The only TabPFN-in-insurance paper it found is Deprez, Verbeke and Verdonck 2026 (arXiv 2605.22892, pricing, negative), which "names reserving as future work".
+  - The nearest in-context insurance work is the In-Context Learning Enhanced Credibility Transformer (Padayachy, Richman, Scognamiglio, Wüthrich, arXiv 2509.08122). That is a pricing model trained on insurance data, not a triangle prior.
+  - So **no synthetic-triangle-prior PFN or fine-tuned TSFM for reserving exists** as of Sept to Dec 2026.
+- **Extra arXiv checks:**
+  - `all:reserving AND all:Chronos`: 0 relevant hits.
+  - `all:reserving AND all:"foundation model"`: only 2609.14576, "Towards foundation models for insurance risk modelling". It is a review and proposal paper covering language, vision, time-series and tabular models, and it builds no triangle model.
+  - `all:ALFRED AND all:"foundation model"`: only VINTAGE-TS and MACROCAST.
+  - `all:ALFRED AND all:revisions`: VINTAGE-TS, Forecasting in the Fog and MACROCAST.
+  - `all:TabPFN AND all:insurance`: Deprez 2026 and 2611.29789 (weighted regression).
+
+  No 2026 paper covers macro-vintage revision priors or claims triangles with a PFN or a fine-tuned TSFM.
+- **S1 verdict unchanged: NARROWED.** The epidemic arm is pre-empted by Abbott et al. (low confidence of novelty). The macro-vintage arm and the claims-reserving arm remain open. Confidence is **medium** for macro and **medium-high** for reserving: there is a documented negative zero-shot TabPFN result and an explicit "out of scope" note from the only group that tried.
+
+### S2: citation chase on the three closest papers (OpenAlex `cites:`)
+
+- **PTC 2606.20959 (W7165639647).** 6 citers: Lost in Delegation, ViAdminShift, New Evidence Same Choice, BEFORE THE FLIP, Reachability Is Not Realization, PA3. None is a frequency-vs-recency analysis.
+- **Kairos 2605.22769 (W7204383257).** 3 citers:
+  - LLM Evaluation is a Forecasting Problem;
+  - Specialists Learn Faster (2610.13835): synthetic overwrite updates, already in round 1;
+  - Synthetic Persona Pretraining.
+
+  None is about superseded facts with per-fact disentangling.
+- **Lesci et al. 2406.04327 (W4402671154).** 46 citers scanned. The relevant ones are:
+  - **"A Retraining-Free Framework for Analyzing Training Order Effects in LLMs"** (EMNLP Findings 2026). Taylor-approximated Adam lets it estimate parameters under arbitrary sample orders, and it studies how sample *position* affects memorization and generalization. It is a potential *tool* for S2's counterfactual-order analysis, not a superseded-fact study. **Cite it, and consider it as a method.**
+  - Palimpsest (2510.19796), Hubble (2510.19811) and PolyPythias (W4415098724). All are already noted.
+  - "Beyond frequency: The role of redundancy in LLM memorization" (Applied Soft Computing 2026). Frequency vs redundancy in memorization; no abstract in OpenAlex; not temporal facts.
+  - "From Training Exposure to Membership Evidence" (2610.41732). An OLMo 2 insertion study.
+  - Lesci's PhD thesis (Cambridge 2025, doi 10.17863/cam.131697). It covers memorisation, tokenisation bias and the effect of when examples are seen; its chapters build on the DiD work. No superseded-fact analysis is described.
+  - "Why Larger Models Learn More" (2605.29548).
+
+  None does a per-fact old-vs-new frequency-vs-recency decomposition.
+- **S2 query count:**
+  - WebSearch: 3 extended and 5 standard (8 total);
+  - arXiv API: 18;
+  - OpenAlex: 3 searches plus citation chases on 8 papers (PTC, LMEnt, Kairos, Palimpsest, 2601.03858, Chang 2024, Dated Data and Lesci 2024).
+
+  That is at least 29 distinct queries.
+- **S1 query count:** 13 WebSearch, about 32 arXiv API, 5 OpenAlex and 4 citation chases, so at least 50.
+- **S2 verdict unchanged: ALIVE (narrow), medium confidence.** One addition to the attack list: a reviewer may point to the retraining-free order-effects framework (EMNLP Findings 2026) and Lesci's DiD as existing ways to estimate position effects. The S2 paper should *use* them (for example, DiD on PolyPythia seeds) rather than claim the method as new.
