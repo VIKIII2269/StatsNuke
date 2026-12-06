@@ -1,0 +1,14 @@
+{
+  "bytes": 437935,
+  "collector_version": "0.1.0",
+  "content_type": "application/json",
+  "endpoint": "fixtures",
+  "http_status": 200,
+  "observed_at": "2026-12-06T17:56:31Z",
+  "observed_at_us": "2026-12-06T17:56:31.347483+00:00",
+  "params": {},
+  "response_headers": {},
+  "sha256": "0683c6c2ac22271ca405167b60e30f9637e24437f2aba82d00f5bb4062a391dd",
+  "source": "fpl",
+  "url": "https://fantasy.premierleague.com/api/fixtures/"
+}
