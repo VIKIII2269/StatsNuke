@@ -1,0 +1,16 @@
+{
+  "bytes": 514349,
+  "collector_version": "0.1.0",
+  "content_type": "application/json",
+  "endpoint": "event-live",
+  "http_status": 200,
+  "observed_at": "2026-12-07T23:14:41Z",
+  "observed_at_us": "2026-12-07T23:14:41.759130+00:00",
+  "params": {
+    "gw": "14"
+  },
+  "response_headers": {},
+  "sha256": "af96b0d941d9e98b023475d0ad09068497bfa8d69b554b0ec3a34d0fbac608a3",
+  "source": "fpl",
+  "url": "https://fantasy.premierleague.com/api/event/14/live/"
+}
