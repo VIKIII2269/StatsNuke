@@ -1,0 +1,14 @@
+{
+  "bytes": 1833565,
+  "collector_version": "0.1.0",
+  "content_type": "application/json",
+  "endpoint": "bootstrap-static",
+  "http_status": 200,
+  "observed_at": "2026-12-17T06:00:12Z",
+  "observed_at_us": "2026-12-17T06:00:12.958568+00:00",
+  "params": {},
+  "response_headers": {},
+  "sha256": "9225f601db1e60f0a0387458e0f8272ac8befe4abb9e70b799a215b657b986a1",
+  "source": "fpl",
+  "url": "https://fantasy.premierleague.com/api/bootstrap-static/"
+}
