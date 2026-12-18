@@ -1,0 +1,23 @@
+{
+  "bytes": 118502,
+  "collector_version": "0.1.0",
+  "content_type": "application/json; charset=utf-8",
+  "endpoint": "odds",
+  "http_status": 200,
+  "observed_at": "2026-12-18T19:18:54Z",
+  "observed_at_us": "2026-12-18T19:18:54.749041+00:00",
+  "params": {
+    "markets": "h2h-totals",
+    "plan": "spare",
+    "regions": "uk",
+    "sport": "soccer_epl"
+  },
+  "response_headers": {
+    "x-requests-last": "2",
+    "x-requests-remaining": "423",
+    "x-requests-used": "77"
+  },
+  "sha256": "0ea58a6fc09ede946b7ea3371e5a03602d04907bc5d1f7f6ce55abb4da56bf59",
+  "source": "odds_api",
+  "url": "https://api.the-odds-api.com/v4/sports/soccer_epl/odds?apiKey=REDACTED&regions=uk&markets=h2h%2Ctotals&oddsFormat=decimal&dateFormat=iso"
+}
