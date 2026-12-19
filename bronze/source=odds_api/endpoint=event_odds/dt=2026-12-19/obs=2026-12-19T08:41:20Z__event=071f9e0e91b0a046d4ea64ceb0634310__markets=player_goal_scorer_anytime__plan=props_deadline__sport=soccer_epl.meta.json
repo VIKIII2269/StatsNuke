@@ -1,0 +1,23 @@
+{
+  "bytes": 10279,
+  "collector_version": "0.1.0",
+  "content_type": "application/json; charset=utf-8",
+  "endpoint": "event_odds",
+  "http_status": 200,
+  "observed_at": "2026-12-19T08:41:20Z",
+  "observed_at_us": "2026-12-19T08:41:20.189406+00:00",
+  "params": {
+    "event": "071f9e0e91b0a046d4ea64ceb0634310",
+    "markets": "player_goal_scorer_anytime",
+    "plan": "props_deadline",
+    "sport": "soccer_epl"
+  },
+  "response_headers": {
+    "x-requests-last": "1",
+    "x-requests-remaining": "416",
+    "x-requests-used": "84"
+  },
+  "sha256": "80ae7c88550c87e0c42be01f555037cd0de4db2d2b8c22b4c44ea7c96d8fb98f",
+  "source": "odds_api",
+  "url": "https://api.the-odds-api.com/v4/sports/soccer_epl/events/071f9e0e91b0a046d4ea64ceb0634310/odds?apiKey=REDACTED&regions=us&markets=player_goal_scorer_anytime&oddsFormat=decimal&dateFormat=iso"
+}
