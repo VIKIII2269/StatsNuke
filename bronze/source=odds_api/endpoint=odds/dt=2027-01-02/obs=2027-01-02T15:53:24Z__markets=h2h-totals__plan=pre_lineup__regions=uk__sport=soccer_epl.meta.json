@@ -1,0 +1,23 @@
+{
+  "bytes": 119688,
+  "collector_version": "0.1.0",
+  "content_type": "application/json; charset=utf-8",
+  "endpoint": "odds",
+  "http_status": 200,
+  "observed_at": "2027-01-02T15:53:24Z",
+  "observed_at_us": "2027-01-02T15:53:24.430465+00:00",
+  "params": {
+    "markets": "h2h-totals",
+    "plan": "pre_lineup",
+    "regions": "uk",
+    "sport": "soccer_epl"
+  },
+  "response_headers": {
+    "x-requests-last": "2",
+    "x-requests-remaining": "488",
+    "x-requests-used": "12"
+  },
+  "sha256": "471d071fc8ff219d12a106e1924ce8be1b8f9922f65076876c33c3910300e2c3",
+  "source": "odds_api",
+  "url": "https://api.the-odds-api.com/v4/sports/soccer_epl/odds?apiKey=REDACTED&regions=uk&markets=h2h%2Ctotals&oddsFormat=decimal&dateFormat=iso"
+}
